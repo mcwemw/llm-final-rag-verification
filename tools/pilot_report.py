@@ -59,8 +59,14 @@ def load_cells(run_dir: Path):
     return cells, relabelled
 
 
-def report(run_dir: Path, threshold: float = 0.5) -> dict:
+def report(run_dir: Path, threshold: float = 0.5, run: int | None = None) -> dict:
+    """run=None: every run in the folder; run=N: only rerun N (quality, attempts, calls, cost, latency)."""
     cells, relabelled = load_cells(run_dir)
+    if run is not None:
+        cells = {k: v for k, v in cells.items() if k[1] == run}
+        relabelled = [x for x in relabelled if x["run"] == run]
+        if not cells:
+            raise SystemExit(f"{run_dir}: no rows for run {run}")
     manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
     runs = sorted({k[1] for k in cells})
     claims = sorted({k[2] for k in cells})
@@ -100,10 +106,14 @@ def report(run_dir: Path, threshold: float = 0.5) -> dict:
     calls_log = run_dir / "judge_calls.jsonl"
     calls = [json.loads(l) for l in calls_log.read_text(encoding="utf-8").splitlines()
              if l.strip()] if calls_log.exists() else []
+    if run is not None:
+        calls = [a for a in calls if a["run"] == run]
     call_lat = [c["latency_ms"] for a in calls for c in a["calls"] if c.get("latency_ms") is not None]
     http = Counter(h["status"] for a in calls for h in a["http"])
     claim_lat = [r["latency_ms"] for r in rows if r["status"] in ("ok", "invalid_output")]
     attempts = load_attempts(run_dir)
+    if run is not None:
+        attempts = [a for a in attempts if a["run"] == run]
     last = {}
     for i, a in enumerate(attempts):
         last[(a["method"], a["run"], a["claim_id"])] = i
@@ -116,7 +126,7 @@ def report(run_dir: Path, threshold: float = 0.5) -> dict:
         "model": manifest["scorers"].get("ragas", {}).get("config", {}).get("model"),
         "context": manifest["scorers"].get("ragas", {}).get("config", {}).get("context"),
         "code_commit": manifest["code"].get("git_sha"), "code_dirty": manifest["code"].get("git_dirty"),
-        "threshold": threshold, "relabelled_legacy_judge_nan": relabelled,
+        "threshold": threshold, "run_filter": run, "relabelled_legacy_judge_nan": relabelled,
         "per_run": per_run, "determinism": det,
         "operations": {
             "claim_evaluations": len(rows),
@@ -199,6 +209,7 @@ def main() -> None:
     ap.add_argument("run_dirs", nargs="+")
     ap.add_argument("--threshold", type=float, default=0.5)
     ap.add_argument("--out", default=None, help="write the JSON report here")
+    ap.add_argument("--run", type=int, default=None, help="report only this rerun (default: all)")
     ap.add_argument("--compare", action="store_true",
                     help="same-condition comparison; give run dirs as LABEL=DIR@RUN (own-valid + common-valid)")
     args = ap.parse_args()
@@ -223,7 +234,7 @@ def main() -> None:
                       f"FE={m['false_entailment']['n']}/{m['false_entailment']['of']}={m['false_entailment']['rate']:.3f} "
                       f"FU={m['false_unfaithful']['n']}/{m['false_unfaithful']['of']}={m['false_unfaithful']['rate']:.3f}{extra}")
         return
-    reps = [report(Path(d), args.threshold) for d in args.run_dirs]
+    reps = [report(Path(d), args.threshold, args.run) for d in args.run_dirs]
     text = json.dumps(reps, indent=2, ensure_ascii=False)
     if args.out:
         Path(args.out).write_text(text + "\n", encoding="utf-8")
