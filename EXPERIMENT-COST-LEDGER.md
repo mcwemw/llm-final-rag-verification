@@ -33,8 +33,10 @@ Every paid or quota-consuming API run gets a row. Amounts are in **USD**. They a
 | A5 | 2026-11-27 10:16 | Pilot (single-answer cost test) | Fireworks `accounts/fireworks/models/muse-spark-open` | calib_v1.1 manifest `fe67dfe1…d6b0ee` · run-dataset `9681014d…71cb0f7` | 1 response / 9 claims × 1 (ragas) | cited_span | 18,065 | 15,869 | 13,714 | 0.0900 | 0.1759 | Jimmy / Jimmy | `runs/t_muse/scores.jsonl`, `judge_calls.jsonl`, run `20261127T101640Z_calib_v1.1_fireworks` | Spent, to be shared (§6a). Measured per-claim cost: $0.0100. |
 | A6 | 2026-11-27 10:19 | Pilot (single-answer cost test) | Fireworks `accounts/fireworks/models/muse-spark-open` | calib_v1.1 manifest `fe67dfe1…d6b0ee` · run-dataset `9681014d…71cb0f7` | 1 response / 9 claims × 1 (ragas) | all_docs | 20,629 | 19,722 | 17,338 | 0.1096 | 0.2855 | Jimmy / Jimmy | `runs/t_muse_all/scores.jsonl`, `judge_calls.jsonl`, run `20261127T101936Z_calib_v1.1_fireworks` | Spent, to be shared (§6a). Context comparison on the same answer. Rows include 2 claims re-run after a local timeout (resume). |
 | A7 | 2026-11-27 | Smoke (cost optimisation) | Fireworks `muse-spark-open`, `inkling-2-small` | — | 6 calls (`reasoning_effort` default / low / medium × 2 models) | — | 1,125 | 7,273 | 6,411 | 0.0228 | 0.3083 | Jimmy / Jimmy | call responses (usage) in session log; Fireworks billing page | Spent, to be shared (§6a). `reasoning_effort=low` cuts reasoning tokens: Muse −69%, Inkling −65%. Using it would be a protocol change and is not approved. |
-| — | 2026-11-26 – 27 | Pilot / Smoke | Groq `openai/gpt-oss-20b` (free tier) | calib_v1 | 199 claims × up to 3 | cited_span | — | — | — | **$0 (free tier, not billed)** | 0.3083 | Jimmy / — | Groq free tier (200k tokens/day), no payment method attached | Preliminary runs only, not results. The runner logged a nominal $0.0213 at third-party prices, but the free tier does not charge. |
-| — | 2026-11-27 – | Smoke / Pilot | NVIDIA NIM `mistral-large-4-1t-a52b`, `nemotron-3-ultra-550b-a55b` | calib_v1.1 manifest `fe67dfe1…d6b0ee` | Nemotron: 207 claims × 3 × 2 contexts (running); Mistral: smoke only | cited_span, all_docs | 430,310 | 317,658 | 276,011 | **$0 observed (not billing-confirmed)** | 0.3083 | Jimmy / — | usage snapshot below (`runs/pilot_nemotron_*/scores.jsonl`, `judge_calls.jsonl`) | No charge seen so far. NIM has no billing page that confirms $0. Free-tier terms, RPM and data retention are **UNKNOWN**. Free is not assumed to be permanent or guaranteed. |
+| A8 | 2026-11-28 09:57 | Pilot — stage 1 (B1) | Fireworks `accounts/fireworks/models/inkling-2-small` | calib_v1.1 manifest `fe67dfe1…d6b0ee` · run-dataset `cf2b53a6…efaf` | 207 claims × 1 (ragas); 207 attempt rows, 0 superseded | cited_span | 445,917 | 269,078 | 216,606 | 0.4029 | 0.7112 | Jimmy / Jimmy | `runs/phase1_inkling_cited_span/`, run `20261128T095702Z_calib_v1.1_fireworks`; `results/pilot_phase1/inputs/report_inkling.json` (`feat/judge-pilot` @ `774b481`) | Spent, to be shared (§6a). Phase 1, accepted and frozen at `774b481`. |
+| A9 | 2026-11-28 10:20 | Pilot — stage 1 (B1) | Fireworks `accounts/fireworks/models/muse-spark-open` | calib_v1.1 manifest `fe67dfe1…d6b0ee` · run-dataset `cf2b53a6…efaf` | 207 claims × 1 (ragas); 355 attempt rows, 148 superseded | cited_span | 392,870 | 324,480 | 275,889 | 1.8701 | 2.5813 | Jimmy / Jimmy | `runs/phase1_muse_cited_span/`, run `20261128T102030Z_calib_v1.1_fireworks`; `results/pilot_phase1/inputs/report_muse.json` (`feat/judge-pilot` @ `774b481`) | Spent, to be shared (§6a). Phase 1, accepted and frozen at `774b481`. 148 claims first returned HTTP 412 (prepaid credits depleted) and were resumed after the prepayment (see *Prepaid credit*). Cost covers all attempts: final rows $1.8622 + superseded attempts $0.0079. |
+| — | 2026-11-26 – 27 | Pilot / Smoke | Groq `openai/gpt-oss-20b` (free tier) | calib_v1 | 199 claims × up to 3 | cited_span | — | — | — | **$0 (free tier, not billed)** | 2.5813 | Jimmy / — | Groq free tier (200k tokens/day), no payment method attached | Preliminary runs only, not results. The runner logged a nominal $0.0213 at third-party prices, but the free tier does not charge. |
+| — | 2026-11-27 – | Smoke / Pilot | NVIDIA NIM `mistral-large-4-1t-a52b`, `nemotron-3-ultra-550b-a55b` | calib_v1.1 manifest `fe67dfe1…d6b0ee` | Nemotron: 207 claims × 3 × 2 contexts (running); Mistral: smoke only | cited_span, all_docs | 430,310 | 317,658 | 276,011 | **$0 observed (not billing-confirmed)** | 2.5813 | Jimmy / — | usage snapshot below (`runs/pilot_nemotron_*/scores.jsonl`, `judge_calls.jsonl`) | No charge seen so far. NIM has no billing page that confirms $0. Free-tier terms, RPM and data retention are **UNKNOWN**. Free is not assumed to be permanent or guaranteed. |
 
 **NIM usage snapshot (cut-off 2026-11-27 12:18 UTC).** Usage is still growing while the pilot runs.
 
@@ -48,38 +50,40 @@ Every paid or quota-consuming API run gets a row. Amounts are in **USD**. They a
 
 | | Amount (USD) | What it is |
 |---|---|---|
-| **Provider-billed spend** | **0.27** | Fireworks billing snapshot (Spend, November, read 2026-11-27, cent-rounded): Muse 0.20 + GLM 0.07. This is the **spent figure**. |
-| Token × list-price reconstructed cost | ≈ 0.308 | Sum of the A rows. It includes the A1 estimate ($0.0044, est.) and Inkling ($0.0031, see below). |
-| **Reconciliation variance** | **≈ 0.038** | Reconstructed minus billed. **Cause not yet established**. The input side is billed at about 40% of list (a cached-prefix discount is suspected but unconfirmed); see the reconciliation table. |
+| **Provider-billed spend** | **2.12** | Fireworks billing snapshot (Serverless, November, read 2026-11-29, cent-rounded): Muse 1.70 + Inkling 0.35 + GLM 0.07. This is the **spent figure**. |
+| Token × list-price reconstructed cost | ≈ 2.581 | Sum of the A rows. It includes the A1 estimate ($0.0044, est.). |
+| **Reconciliation variance** | **≈ 0.46** | Reconstructed minus billed. **All of it is on the input side**; output agrees within cents for every model (see the reconciliation table). |
 
-- **No double counting.** A1 (≈$0.0044, est.) and every other Fireworks row are **already included** in the $0.27 provider-billed spend. Never add them to it.
-- **Inkling** (`inkling-2-small`, A4 + A7, ≈$0.0031 reconstructed) has **not appeared on the billing page yet**. It is kept in the rows as usage and is not billing-confirmed.
-- No estimated amount is counted as billed. Final reconciliation is **PENDING** (see below).
+- **No double counting.** A1 (≈$0.0044, est.) and every other Fireworks row are **already included** in the $2.12 provider-billed spend. Never add them to it.
+- **Phase 1 (B1) alone:** reconstructed $2.273 (A8 $0.403 + A9 $1.870); billed ≈ $1.85 (Muse 1.70 − 0.20 before Phase 1, Inkling 0.35 − <0.01 before Phase 1).
+- No estimated amount is counted as billed.
 
-### Billing reconciliation (Fireworks Billing & Usage, Spend, snapshot read 2026-11-27): status **PENDING**
+### Billing reconciliation (Fireworks Billing & Usage, Serverless, snapshot read 2026-11-29): status **PENDING — month-end read only**
 
-| Model | Billed: input (uncached) / output / total | Ledger (tokens × list price): input / output / total | Rows |
+| Model | Billed: input (cached) / input (uncached) / output / total | Ledger (tokens × list price): input / output / total | Rows |
 |---|---|---|---|
-| Muse Spark Open | $0.02 / $0.18 / **$0.20** | $0.050 / $0.173 / $0.223 | A4, A5, A6, A7 |
-| GLM 5.3 Flash | $0.01 / $0.05 / **$0.07** | $0.027 / $0.051 / ≈$0.082 | A1, A2, A3 |
-| Inkling 2 Small | **not yet on billing page** | $0.0031 | A4, A7 |
-| **Total** | **$0.27** (provider-billed) | $0.308 (reconstructed) | variance ≈ $0.038, cause not yet established |
+| Muse Spark Open | $0.05 / $0.09 / $1.56 / **$1.70** | $0.541 / $1.552 / $2.093 | A4, A5, A6, A7, A9 |
+| Inkling 2 Small | — / $0.07 / $0.27 / **$0.35** | $0.134 / $0.272 / $0.406 | A4, A7, A8 |
+| GLM 5.3 Flash | — / $0.01 / $0.05 / **$0.07** | $0.027 / $0.051 / ≈$0.082 | A1, A2, A3 |
+| **Total** | **$2.12** (provider-billed) | $2.581 (reconstructed) | variance ≈ $0.46 |
+
+Per-model totals on the page are cent-rounded, so components can differ from the total by $0.01.
 
 **Findings.**
-- **Output agrees** with the token-based figure: Muse $0.18 vs $0.173, GLM $0.05 vs $0.051.
-- **Input is billed at about 40% of list.** The page shows only "Input (uncached)". A likely cause is a cached-prefix discount on the repeated RAGAS / SelfCheck prompt templates. This is **unconfirmed**: the API `usage.prompt_tokens_details.cached_tokens` was 0 in the logged calls.
-- The ledger therefore over-states cost and never under-states it.
-- Inkling ($0.003) is not listed. It is either too small to show at cent precision or not yet posted.
-- The billing page updates with a delay, so the latest calls (A7) may not be included yet.
+- **Output agrees** with the token-based figure for every model: Muse $1.56 vs $1.552, Inkling $0.27 vs $0.272, GLM $0.05 vs $0.051.
+- **Input is billed well below list**: Muse about 26%, Inkling about 52%, GLM about 37%. The page now shows an **"Input (cached)"** line for Muse, so a cached-prefix discount does apply (the RAGAS prompt templates repeat). The ledger uses uncached list price throughout, so it **over-states** cost and never under-states it.
+- Every Fireworks model with usage now appears on the billing page (Inkling was missing in the 2026-11-27 snapshot).
+- Muse attempts that failed with HTTP 412 carry only the tokens the runner logged ($0.0079 reconstructed); they are not separately visible on the page.
 
-**Status: PENDING.** A snapshot was compared at cent precision, but the reconciliation is not complete:
-1. Inkling ($0.003) has not appeared on the billing page.
-2. The latest calls (A7) may not be posted yet.
-3. The page rounds to cents, so per-row amounts below $0.01 cannot be confirmed.
-
-Next check: after the billing page has posted all 2026-11-27 usage, then again at month-end. Mark the reconciliation DONE only when every Fireworks model with usage appears and the totals agree within rounding.
+**Status: PENDING, one item left.** All models appear and the variance is explained (input-side discount). The remaining step is a final read after the billing page has posted all November usage (month-end), then mark **DONE**.
 
 **Rule:** the amount on the billing page is the spent figure. The token-based rows are the per-run breakdown and the basis for estimates. Estimates are never recorded as billed.
+
+### Prepaid credit (not a cost)
+
+| Date | What | Amount (USD) | Notes |
+|---|---|---|---|
+| 2026-11-28 | Fireworks prepaid credit, paid by Jimmy | 5.00 | Fireworks is prepaid. Credits ran out during A9 (HTTP 412), and the run was resumed after this top-up. This is an **advance, not research cost**: only the provider-billed usage above is shared under §6a. Unused credit stays on the Fireworks account for later approved runs. **Auto Reload is Off.** |
 
 ¹ Reasoning-token logging was added to the runner on 2026-11-27, after pilots 1 and 2.
 
@@ -89,7 +93,7 @@ Next check: after the billing page has posted all 2026-11-27 usage, then again a
 
 | # | Approved (date, by) | Stage | Provider / model | Dataset / manifest SHA-256 | Units × reruns | Context | Budget cap (USD) | Spent so far (USD) | Remaining (USD) | Executor / payer | Status / notes |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| B1 | 2026-11-27, Emma | Pilot — stage 1 | Fireworks `muse-spark-open` + `inkling-2-small` | calib_v1.1 manifest `fe67dfe1…d6b0ee` | 207 claims × **1** each (ragas) | per Gate 6 decision (one context only) | **3.10** | 0.00 | 3.10 | Jimmy / Jimmy (to be shared, §6a) | **Approved, not run.** Starts after Gate 6 (context frozen) and the other formal-pilot gates. This is run 1 of 3 of the protocol; it is not three completed runs. |
+| B1 | 2026-11-27, Emma | Pilot — stage 1 | Fireworks `muse-spark-open` + `inkling-2-small` | calib_v1.1 manifest `fe67dfe1…d6b0ee` | 207 claims × **1** each (ragas) | per Gate 6 decision (one context only) | **3.10** | 2.273 (reconstructed; ≈1.85 billed) | 0.83 (closed) | Jimmy / Jimmy (to be shared, §6a) | **Done → A8, A9.** Run 2026-11-28 after Gate 6 (cited_span). Phase 1 accepted (4 gates PASS) and frozen at `feat/judge-pilot` `774b481`. This is run 1 of 3 of the protocol; it is not three completed runs. The remainder is not carried over; any further run needs a new approval. |
 
 ---
 
@@ -150,3 +154,4 @@ All A7 calls used T=0, top_p=1, max_tokens 4096 and `json_object`. The A7 prompt
 | 2026-11-27 | Review fixes (Emma, PR #12): A1 estimate formula and source; per-call breakdown for A4/A7; NIM changed to "$0 observed (not billing-confirmed)" with a usage snapshot; billing reconciliation kept **PENDING**. | Jimmy |
 | 2026-11-27 | Second review (Emma): totals split into provider-billed / reconstructed / variance ≈$0.038; A1 and all Fireworks rows marked as included in $0.29 (no double counting); Inkling marked not yet on the billing page; per-model subtotals added for A4/A7. B1 and C unchanged. | Jimmy |
 | 2026-11-27 | Scope decision (team lead): A1 limited to the GLM judge smoke test; provider-billed spend recorded as $0.27 (Muse + GLM); reconstructed ≈$0.308; cumulative totals updated. | Jimmy |
+| 2026-11-29 | Phase 1 (B1) recorded as A8 (Inkling) and A9 (Muse, incl. superseded attempts); B1 closed. Billing snapshot 2026-11-29: provider-billed $2.12 (Muse 1.70 + Inkling 0.35 + GLM 0.07); reconstructed ≈$2.581; variance ≈$0.46, all input-side (cached-input discount). $5 prepaid credit recorded separately as an advance, not cost. Reconciliation PENDING only for the month-end read. | Jimmy |
