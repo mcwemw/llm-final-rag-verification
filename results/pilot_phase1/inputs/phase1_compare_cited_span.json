@@ -1,0 +1,238 @@
+{
+  "threshold": 0.5,
+  "conditions": {
+    "nemotron": {
+      "run_dir": "../runs/pilot_nemotron_cited_span",
+      "run": 1,
+      "run_id": "20261127T103425Z_calib_v1.1_nim",
+      "dataset_version": "calib_v1.1",
+      "dataset_sha256": "cf2b53a64d2b64ce14429e1e51d5d51d871b2e81943ec11d49ca54028950efaf",
+      "gold_rules_version": "1.1",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
+      "context": "cited_span",
+      "temperature": 0.0,
+      "max_tokens": 4096,
+      "prompt_version": "ragas==0.4.4 Faithfulness (collections)",
+      "code_commit": "a39c55b320999fe13ae0bf718c4f9bdf833c72ab",
+      "code_dirty": false
+    },
+    "inkling": {
+      "run_dir": "../runs/phase1_inkling_cited_span",
+      "run": 1,
+      "run_id": "20261128T095702Z_calib_v1.1_fireworks",
+      "dataset_version": "calib_v1.1",
+      "dataset_sha256": "cf2b53a64d2b64ce14429e1e51d5d51d871b2e81943ec11d49ca54028950efaf",
+      "gold_rules_version": "1.1",
+      "model": "accounts/fireworks/models/inkling-2-small",
+      "context": "cited_span",
+      "temperature": 0.0,
+      "max_tokens": 4096,
+      "prompt_version": "ragas==0.4.4 Faithfulness (collections)",
+      "code_commit": "97b68011a8f4ef5ce1b169324aaeb539e0d5737a",
+      "code_dirty": false
+    },
+    "muse": {
+      "run_dir": "../runs/phase1_muse_cited_span",
+      "run": 1,
+      "run_id": "20261128T102030Z_calib_v1.1_fireworks",
+      "dataset_version": "calib_v1.1",
+      "dataset_sha256": "cf2b53a64d2b64ce14429e1e51d5d51d871b2e81943ec11d49ca54028950efaf",
+      "gold_rules_version": "1.1",
+      "model": "accounts/fireworks/models/muse-spark-open",
+      "context": "cited_span",
+      "temperature": 0.0,
+      "max_tokens": 4096,
+      "prompt_version": "ragas==0.4.4 Faithfulness (collections)",
+      "code_commit": "97b68011a8f4ef5ce1b169324aaeb539e0d5737a",
+      "code_dirty": false
+    }
+  },
+  "same_condition": {
+    "dataset_version": true,
+    "dataset_sha256": true,
+    "gold_rules_version": true,
+    "context": true,
+    "temperature": true,
+    "max_tokens": true,
+    "prompt_version": true
+  },
+  "same_claim_ids": true,
+  "n_common_valid": 199,
+  "own_valid": {
+    "nemotron": {
+      "n_valid": 199,
+      "n_positive": 48,
+      "n_negative": 151,
+      "auroc": 0.7437913907284768,
+      "gold_agreement": {
+        "n": 134,
+        "of": 199,
+        "rate": 0.6733668341708543
+      },
+      "false_entailment": {
+        "n": 12,
+        "of": 48,
+        "rate": 0.25
+      },
+      "false_unfaithful": {
+        "n": 53,
+        "of": 151,
+        "rate": 0.3509933774834437
+      },
+      "excluded": {
+        "invalid_output": [
+          "ragtruth-13809-c9"
+        ],
+        "skipped_no_source": [
+          "ragtruth-12664-c8",
+          "ragtruth-12893-c7",
+          "ragtruth-15323-c10",
+          "ragtruth-15323-c7",
+          "ragtruth-15560-c3",
+          "ragtruth-16141-c3",
+          "ragtruth-16803-c4"
+        ]
+      }
+    },
+    "inkling": {
+      "n_valid": 200,
+      "n_positive": 48,
+      "n_negative": 152,
+      "auroc": 0.7988623903508771,
+      "gold_agreement": {
+        "n": 142,
+        "of": 200,
+        "rate": 0.71
+      },
+      "false_entailment": {
+        "n": 9,
+        "of": 48,
+        "rate": 0.1875
+      },
+      "false_unfaithful": {
+        "n": 49,
+        "of": 152,
+        "rate": 0.3223684210526316
+      },
+      "excluded": {
+        "skipped_no_source": [
+          "ragtruth-12664-c8",
+          "ragtruth-12893-c7",
+          "ragtruth-15323-c10",
+          "ragtruth-15323-c7",
+          "ragtruth-15560-c3",
+          "ragtruth-16141-c3",
+          "ragtruth-16803-c4"
+        ]
+      }
+    },
+    "muse": {
+      "n_valid": 200,
+      "n_positive": 48,
+      "n_negative": 152,
+      "auroc": 0.7923519736842105,
+      "gold_agreement": {
+        "n": 138,
+        "of": 200,
+        "rate": 0.69
+      },
+      "false_entailment": {
+        "n": 11,
+        "of": 48,
+        "rate": 0.22916666666666666
+      },
+      "false_unfaithful": {
+        "n": 51,
+        "of": 152,
+        "rate": 0.3355263157894737
+      },
+      "excluded": {
+        "skipped_no_source": [
+          "ragtruth-12664-c8",
+          "ragtruth-12893-c7",
+          "ragtruth-15323-c10",
+          "ragtruth-15323-c7",
+          "ragtruth-15560-c3",
+          "ragtruth-16141-c3",
+          "ragtruth-16803-c4"
+        ]
+      }
+    }
+  },
+  "common_valid": {
+    "nemotron": {
+      "n_valid": 199,
+      "n_positive": 48,
+      "n_negative": 151,
+      "auroc": 0.7437913907284768,
+      "gold_agreement": {
+        "n": 134,
+        "of": 199,
+        "rate": 0.6733668341708543
+      },
+      "false_entailment": {
+        "n": 12,
+        "of": 48,
+        "rate": 0.25
+      },
+      "false_unfaithful": {
+        "n": 53,
+        "of": 151,
+        "rate": 0.3509933774834437
+      },
+      "dropped_by_intersection": {}
+    },
+    "inkling": {
+      "n_valid": 199,
+      "n_positive": 48,
+      "n_negative": 151,
+      "auroc": 0.7975993377483444,
+      "gold_agreement": {
+        "n": 141,
+        "of": 199,
+        "rate": 0.7085427135678392
+      },
+      "false_entailment": {
+        "n": 9,
+        "of": 48,
+        "rate": 0.1875
+      },
+      "false_unfaithful": {
+        "n": 49,
+        "of": 151,
+        "rate": 0.32450331125827814
+      },
+      "dropped_by_intersection": {
+        "ragtruth-13809-c9": {
+          "nemotron": "invalid_output"
+        }
+      }
+    },
+    "muse": {
+      "n_valid": 199,
+      "n_positive": 48,
+      "n_negative": 151,
+      "auroc": 0.7910458057395143,
+      "gold_agreement": {
+        "n": 137,
+        "of": 199,
+        "rate": 0.6884422110552764
+      },
+      "false_entailment": {
+        "n": 11,
+        "of": 48,
+        "rate": 0.22916666666666666
+      },
+      "false_unfaithful": {
+        "n": 51,
+        "of": 151,
+        "rate": 0.33774834437086093
+      },
+      "dropped_by_intersection": {
+        "ragtruth-13809-c9": {
+          "nemotron": "invalid_output"
+        }
+      }
+    }
+  }
+}

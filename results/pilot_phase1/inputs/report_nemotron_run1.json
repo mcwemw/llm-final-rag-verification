@@ -1,0 +1,91 @@
+[
+  {
+    "run_dir": "../runs/pilot_nemotron_cited_span",
+    "run_id": "20261127T103425Z_calib_v1.1_nim",
+    "dataset": {
+      "version": "calib_v1.1",
+      "sha256": "cf2b53a64d2b64ce14429e1e51d5d51d871b2e81943ec11d49ca54028950efaf",
+      "n_claims": 207,
+      "gold_rules_version": "1.1"
+    },
+    "model": "nvidia/nemotron-3-ultra-550b-a55b",
+    "context": "cited_span",
+    "code_commit": "a39c55b320999fe13ae0bf718c4f9bdf833c72ab",
+    "code_dirty": false,
+    "threshold": 0.5,
+    "run_filter": 1,
+    "relabelled_legacy_judge_nan": [
+      {
+        "run": 1,
+        "claim_id": "ragtruth-13809-c9",
+        "logged_score": 0.0
+      }
+    ],
+    "per_run": [
+      {
+        "run": 1,
+        "n_rows": 207,
+        "n_scored": 199,
+        "n_positive": 48,
+        "status_counts": {
+          "ok": 199,
+          "skipped_no_source": 7,
+          "invalid_output": 1
+        },
+        "auroc": 0.7437913907284768,
+        "gold_agreement": 0.6733668341708543,
+        "false_entailment": {
+          "n": 12,
+          "of": 48,
+          "rate": 0.25
+        },
+        "false_unfaithful": {
+          "n": 53,
+          "of": 151,
+          "rate": 0.3509933774834437
+        },
+        "invalid_output_rate": 0.005
+      }
+    ],
+    "determinism": null,
+    "operations": {
+      "claim_evaluations": 207,
+      "attempt_rows": 207,
+      "superseded_attempt_rows": 0,
+      "superseded_status_counts": {},
+      "llm_calls": 400,
+      "http_requests": 579,
+      "http_status_counts": {
+        "200": 400,
+        "429": 179
+      },
+      "finish_reasons": {
+        "stop": 399,
+        "length": 1
+      },
+      "models_returned": [
+        "nvidia/nemotron-3-ultra-550b-a55b"
+      ],
+      "tokens": {
+        "prompt_tokens": 344873,
+        "completion_tokens": 247002,
+        "reasoning_tokens": 212089
+      },
+      "call_latency_s": {
+        "mean": 18.6573125,
+        "p95": 53.038
+      },
+      "claim_latency_s": {
+        "mean": 39.2182345,
+        "p95": 87.3604
+      },
+      "cost_usd": 0,
+      "cost_usd_final_rows_only": 0,
+      "status_counts": {
+        "ok": 199,
+        "skipped_no_source": 7,
+        "invalid_output": 1
+      }
+    }
+  }
+]

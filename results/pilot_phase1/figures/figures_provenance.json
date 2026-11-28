@@ -1,0 +1,722 @@
+{
+  "generator": "tools/make_pilot_figures.py",
+  "generator_sha256": "70a8cf8526e234d75a4dfe1e236f247ea4efd5db04fba59b997abe2272acbc98",
+  "matplotlib": "3.9.2",
+  "cjk_font": "/mnt/c/Windows/Fonts/msjh.ttc",
+  "api_calls": 0,
+  "rules": [
+    "null -> N/A gap, never 0",
+    "skipped_no_source / invalid_output excluded, never scored",
+    "own-valid and common-valid shown separately",
+    "fixed Okabe-Ito colours",
+    "untested criteria labelled, never filled in"
+  ],
+  "colors": {
+    "nemotron": "#0072B2",
+    "inkling": "#E69F00",
+    "muse": "#009E73"
+  },
+  "conditions": {
+    "nemotron": {
+      "run_dir": "../runs/pilot_nemotron_cited_span",
+      "run": 1,
+      "run_id": "20261127T103425Z_calib_v1.1_nim",
+      "dataset_version": "calib_v1.1",
+      "dataset_sha256": "cf2b53a64d2b64ce14429e1e51d5d51d871b2e81943ec11d49ca54028950efaf",
+      "gold_rules_version": "1.1",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
+      "context": "cited_span",
+      "temperature": 0.0,
+      "max_tokens": 4096,
+      "prompt_version": "ragas==0.4.4 Faithfulness (collections)",
+      "code_commit": "a39c55b320999fe13ae0bf718c4f9bdf833c72ab",
+      "code_dirty": false
+    },
+    "inkling": {
+      "run_dir": "../runs/phase1_inkling_cited_span",
+      "run": 1,
+      "run_id": "20261128T095702Z_calib_v1.1_fireworks",
+      "dataset_version": "calib_v1.1",
+      "dataset_sha256": "cf2b53a64d2b64ce14429e1e51d5d51d871b2e81943ec11d49ca54028950efaf",
+      "gold_rules_version": "1.1",
+      "model": "accounts/fireworks/models/inkling-2-small",
+      "context": "cited_span",
+      "temperature": 0.0,
+      "max_tokens": 4096,
+      "prompt_version": "ragas==0.4.4 Faithfulness (collections)",
+      "code_commit": "97b68011a8f4ef5ce1b169324aaeb539e0d5737a",
+      "code_dirty": false
+    },
+    "muse": {
+      "run_dir": "../runs/phase1_muse_cited_span",
+      "run": 1,
+      "run_id": "20261128T102030Z_calib_v1.1_fireworks",
+      "dataset_version": "calib_v1.1",
+      "dataset_sha256": "cf2b53a64d2b64ce14429e1e51d5d51d871b2e81943ec11d49ca54028950efaf",
+      "gold_rules_version": "1.1",
+      "model": "accounts/fireworks/models/muse-spark-open",
+      "context": "cited_span",
+      "temperature": 0.0,
+      "max_tokens": 4096,
+      "prompt_version": "ragas==0.4.4 Faithfulness (collections)",
+      "code_commit": "97b68011a8f4ef5ce1b169324aaeb539e0d5737a",
+      "code_dirty": false
+    }
+  },
+  "same_condition": {
+    "dataset_version": true,
+    "dataset_sha256": true,
+    "gold_rules_version": true,
+    "context": true,
+    "temperature": true,
+    "max_tokens": true,
+    "prompt_version": true
+  },
+  "threshold": 0.5,
+  "n_common_valid": 199,
+  "exclusions": {
+    "nemotron": {
+      "own_valid_excluded": {
+        "invalid_output": [
+          "ragtruth-13809-c9"
+        ],
+        "skipped_no_source": [
+          "ragtruth-12664-c8",
+          "ragtruth-12893-c7",
+          "ragtruth-15323-c10",
+          "ragtruth-15323-c7",
+          "ragtruth-15560-c3",
+          "ragtruth-16141-c3",
+          "ragtruth-16803-c4"
+        ]
+      },
+      "dropped_by_intersection": {}
+    },
+    "inkling": {
+      "own_valid_excluded": {
+        "skipped_no_source": [
+          "ragtruth-12664-c8",
+          "ragtruth-12893-c7",
+          "ragtruth-15323-c10",
+          "ragtruth-15323-c7",
+          "ragtruth-15560-c3",
+          "ragtruth-16141-c3",
+          "ragtruth-16803-c4"
+        ]
+      },
+      "dropped_by_intersection": {
+        "ragtruth-13809-c9": {
+          "nemotron": "invalid_output"
+        }
+      }
+    },
+    "muse": {
+      "own_valid_excluded": {
+        "skipped_no_source": [
+          "ragtruth-12664-c8",
+          "ragtruth-12893-c7",
+          "ragtruth-15323-c10",
+          "ragtruth-15323-c7",
+          "ragtruth-15560-c3",
+          "ragtruth-16141-c3",
+          "ragtruth-16803-c4"
+        ]
+      },
+      "dropped_by_intersection": {
+        "ragtruth-13809-c9": {
+          "nemotron": "invalid_output"
+        }
+      }
+    }
+  },
+  "nemotron_3run_determinism": {
+    "claims_ok_in_every_run": 199,
+    "identical_scores": 154,
+    "note": "separate note only; not compared across models (Muse / Inkling: 1 run)"
+  },
+  "inputs": {
+    "inputs/phase1_compare_cited_span.json": "5ede162d952cc8115d14bc8285489391bea003a70bdfc016b5a36688fdac1a7a",
+    "inputs/report_inkling.json": "08aa190982d697cd72953e0de63070585205bb1e0acd774acced95868a41a7dc",
+    "inputs/report_muse.json": "4eb603b3c5454b261e6849d7d8df82a2ad59492ebf78a95d1b40c6a6fb28d431",
+    "inputs/report_nemotron_3runs.json": "bef132b9dc59cc1f535eb3ff5474f31577fc5f44c2da4251e97483de2a33f108",
+    "inputs/report_nemotron_run1.json": "941f1f80a90309c306c6ddfc3ff7109a605b9e418f48ddbb8ae8d960c0828a05"
+  },
+  "figures": {
+    "figures/F1_auroc_agreement.png": "c65310700ee04d157ba76ee2c575447ba7d3b7b58f02b8d55878d7098dbb20ee",
+    "figures/F2_false_entailment_unfaithful.png": "f2a58251324362fa6ecdc9521f496d2ae97b5be8bf8c499a17d59b808c447415",
+    "figures/F3_cost_latency_p95.png": "e3c91f76277512a71335f2f1faf95fdad154f48b7060e53fa8865179fe555c00",
+    "figures/F4_criteria_coverage.png": "90b589d13e2e04cb0a3643f12693cfc6216efbd8b936a7b6ab22135e0429dcbd"
+  },
+  "values": [
+    {
+      "figure": "F1",
+      "panel": "AUROC (hallucination = 1 − score)",
+      "view": "own_valid",
+      "model": "nemotron",
+      "value": 0.7437913907284768,
+      "source_file": "inputs/phase1_compare_cited_span.json",
+      "source_path": "own_valid.nemotron",
+      "n_valid": 199,
+      "n_positive": 48,
+      "n_negative": 151
+    },
+    {
+      "figure": "F1",
+      "panel": "AUROC (hallucination = 1 − score)",
+      "view": "own_valid",
+      "model": "inkling",
+      "value": 0.7988623903508771,
+      "source_file": "inputs/phase1_compare_cited_span.json",
+      "source_path": "own_valid.inkling",
+      "n_valid": 200,
+      "n_positive": 48,
+      "n_negative": 152
+    },
+    {
+      "figure": "F1",
+      "panel": "AUROC (hallucination = 1 − score)",
+      "view": "own_valid",
+      "model": "muse",
+      "value": 0.7923519736842105,
+      "source_file": "inputs/phase1_compare_cited_span.json",
+      "source_path": "own_valid.muse",
+      "n_valid": 200,
+      "n_positive": 48,
+      "n_negative": 152
+    },
+    {
+      "figure": "F1",
+      "panel": "AUROC (hallucination = 1 − score)",
+      "view": "common_valid",
+      "model": "nemotron",
+      "value": 0.7437913907284768,
+      "source_file": "inputs/phase1_compare_cited_span.json",
+      "source_path": "common_valid.nemotron",
+      "n_valid": 199,
+      "n_positive": 48,
+      "n_negative": 151
+    },
+    {
+      "figure": "F1",
+      "panel": "AUROC (hallucination = 1 − score)",
+      "view": "common_valid",
+      "model": "inkling",
+      "value": 0.7975993377483444,
+      "source_file": "inputs/phase1_compare_cited_span.json",
+      "source_path": "common_valid.inkling",
+      "n_valid": 199,
+      "n_positive": 48,
+      "n_negative": 151
+    },
+    {
+      "figure": "F1",
+      "panel": "AUROC (hallucination = 1 − score)",
+      "view": "common_valid",
+      "model": "muse",
+      "value": 0.7910458057395143,
+      "source_file": "inputs/phase1_compare_cited_span.json",
+      "source_path": "common_valid.muse",
+      "n_valid": 199,
+      "n_positive": 48,
+      "n_negative": 151
+    },
+    {
+      "figure": "F1",
+      "panel": "Gold agreement",
+      "view": "own_valid",
+      "model": "nemotron",
+      "value": 0.6733668341708543,
+      "source_file": "inputs/phase1_compare_cited_span.json",
+      "source_path": "own_valid.nemotron",
+      "numerator": 134,
+      "denominator": 199,
+      "n_valid": 199,
+      "n_positive": 48,
+      "n_negative": 151
+    },
+    {
+      "figure": "F1",
+      "panel": "Gold agreement",
+      "view": "own_valid",
+      "model": "inkling",
+      "value": 0.71,
+      "source_file": "inputs/phase1_compare_cited_span.json",
+      "source_path": "own_valid.inkling",
+      "numerator": 142,
+      "denominator": 200,
+      "n_valid": 200,
+      "n_positive": 48,
+      "n_negative": 152
+    },
+    {
+      "figure": "F1",
+      "panel": "Gold agreement",
+      "view": "own_valid",
+      "model": "muse",
+      "value": 0.69,
+      "source_file": "inputs/phase1_compare_cited_span.json",
+      "source_path": "own_valid.muse",
+      "numerator": 138,
+      "denominator": 200,
+      "n_valid": 200,
+      "n_positive": 48,
+      "n_negative": 152
+    },
+    {
+      "figure": "F1",
+      "panel": "Gold agreement",
+      "view": "common_valid",
+      "model": "nemotron",
+      "value": 0.6733668341708543,
+      "source_file": "inputs/phase1_compare_cited_span.json",
+      "source_path": "common_valid.nemotron",
+      "numerator": 134,
+      "denominator": 199,
+      "n_valid": 199,
+      "n_positive": 48,
+      "n_negative": 151
+    },
+    {
+      "figure": "F1",
+      "panel": "Gold agreement",
+      "view": "common_valid",
+      "model": "inkling",
+      "value": 0.7085427135678392,
+      "source_file": "inputs/phase1_compare_cited_span.json",
+      "source_path": "common_valid.inkling",
+      "numerator": 141,
+      "denominator": 199,
+      "n_valid": 199,
+      "n_positive": 48,
+      "n_negative": 151
+    },
+    {
+      "figure": "F1",
+      "panel": "Gold agreement",
+      "view": "common_valid",
+      "model": "muse",
+      "value": 0.6884422110552764,
+      "source_file": "inputs/phase1_compare_cited_span.json",
+      "source_path": "common_valid.muse",
+      "numerator": 137,
+      "denominator": 199,
+      "n_valid": 199,
+      "n_positive": 48,
+      "n_negative": 151
+    },
+    {
+      "figure": "F2",
+      "panel": "False Entailment (PRIORITY)\ngold-unfaithful judged faithful",
+      "view": "own_valid",
+      "model": "nemotron",
+      "value": 0.25,
+      "source_file": "inputs/phase1_compare_cited_span.json",
+      "source_path": "own_valid.nemotron",
+      "numerator": 12,
+      "denominator": 48,
+      "n_valid": 199,
+      "n_positive": 48,
+      "n_negative": 151
+    },
+    {
+      "figure": "F2",
+      "panel": "False Entailment (PRIORITY)\ngold-unfaithful judged faithful",
+      "view": "own_valid",
+      "model": "inkling",
+      "value": 0.1875,
+      "source_file": "inputs/phase1_compare_cited_span.json",
+      "source_path": "own_valid.inkling",
+      "numerator": 9,
+      "denominator": 48,
+      "n_valid": 200,
+      "n_positive": 48,
+      "n_negative": 152
+    },
+    {
+      "figure": "F2",
+      "panel": "False Entailment (PRIORITY)\ngold-unfaithful judged faithful",
+      "view": "own_valid",
+      "model": "muse",
+      "value": 0.22916666666666666,
+      "source_file": "inputs/phase1_compare_cited_span.json",
+      "source_path": "own_valid.muse",
+      "numerator": 11,
+      "denominator": 48,
+      "n_valid": 200,
+      "n_positive": 48,
+      "n_negative": 152
+    },
+    {
+      "figure": "F2",
+      "panel": "False Entailment (PRIORITY)\ngold-unfaithful judged faithful",
+      "view": "common_valid",
+      "model": "nemotron",
+      "value": 0.25,
+      "source_file": "inputs/phase1_compare_cited_span.json",
+      "source_path": "common_valid.nemotron",
+      "numerator": 12,
+      "denominator": 48,
+      "n_valid": 199,
+      "n_positive": 48,
+      "n_negative": 151
+    },
+    {
+      "figure": "F2",
+      "panel": "False Entailment (PRIORITY)\ngold-unfaithful judged faithful",
+      "view": "common_valid",
+      "model": "inkling",
+      "value": 0.1875,
+      "source_file": "inputs/phase1_compare_cited_span.json",
+      "source_path": "common_valid.inkling",
+      "numerator": 9,
+      "denominator": 48,
+      "n_valid": 199,
+      "n_positive": 48,
+      "n_negative": 151
+    },
+    {
+      "figure": "F2",
+      "panel": "False Entailment (PRIORITY)\ngold-unfaithful judged faithful",
+      "view": "common_valid",
+      "model": "muse",
+      "value": 0.22916666666666666,
+      "source_file": "inputs/phase1_compare_cited_span.json",
+      "source_path": "common_valid.muse",
+      "numerator": 11,
+      "denominator": 48,
+      "n_valid": 199,
+      "n_positive": 48,
+      "n_negative": 151
+    },
+    {
+      "figure": "F2",
+      "panel": "False Unfaithful\ngold-faithful judged unfaithful",
+      "view": "own_valid",
+      "model": "nemotron",
+      "value": 0.3509933774834437,
+      "source_file": "inputs/phase1_compare_cited_span.json",
+      "source_path": "own_valid.nemotron",
+      "numerator": 53,
+      "denominator": 151,
+      "n_valid": 199,
+      "n_positive": 48,
+      "n_negative": 151
+    },
+    {
+      "figure": "F2",
+      "panel": "False Unfaithful\ngold-faithful judged unfaithful",
+      "view": "own_valid",
+      "model": "inkling",
+      "value": 0.3223684210526316,
+      "source_file": "inputs/phase1_compare_cited_span.json",
+      "source_path": "own_valid.inkling",
+      "numerator": 49,
+      "denominator": 152,
+      "n_valid": 200,
+      "n_positive": 48,
+      "n_negative": 152
+    },
+    {
+      "figure": "F2",
+      "panel": "False Unfaithful\ngold-faithful judged unfaithful",
+      "view": "own_valid",
+      "model": "muse",
+      "value": 0.3355263157894737,
+      "source_file": "inputs/phase1_compare_cited_span.json",
+      "source_path": "own_valid.muse",
+      "numerator": 51,
+      "denominator": 152,
+      "n_valid": 200,
+      "n_positive": 48,
+      "n_negative": 152
+    },
+    {
+      "figure": "F2",
+      "panel": "False Unfaithful\ngold-faithful judged unfaithful",
+      "view": "common_valid",
+      "model": "nemotron",
+      "value": 0.3509933774834437,
+      "source_file": "inputs/phase1_compare_cited_span.json",
+      "source_path": "common_valid.nemotron",
+      "numerator": 53,
+      "denominator": 151,
+      "n_valid": 199,
+      "n_positive": 48,
+      "n_negative": 151
+    },
+    {
+      "figure": "F2",
+      "panel": "False Unfaithful\ngold-faithful judged unfaithful",
+      "view": "common_valid",
+      "model": "inkling",
+      "value": 0.32450331125827814,
+      "source_file": "inputs/phase1_compare_cited_span.json",
+      "source_path": "common_valid.inkling",
+      "numerator": 49,
+      "denominator": 151,
+      "n_valid": 199,
+      "n_positive": 48,
+      "n_negative": 151
+    },
+    {
+      "figure": "F2",
+      "panel": "False Unfaithful\ngold-faithful judged unfaithful",
+      "view": "common_valid",
+      "model": "muse",
+      "value": 0.33774834437086093,
+      "source_file": "inputs/phase1_compare_cited_span.json",
+      "source_path": "common_valid.muse",
+      "numerator": 51,
+      "denominator": 151,
+      "n_valid": 199,
+      "n_positive": 48,
+      "n_negative": 151
+    },
+    {
+      "figure": "F3",
+      "panel": "API cost, USD (all attempts; reconstructed, not billing-reconciled)",
+      "model": "nemotron",
+      "value": 0,
+      "source_file": "inputs/report_nemotron_run1.json",
+      "source_path": "operations.cost_usd",
+      "run_filter": 1,
+      "attempt_rows": 207,
+      "superseded_attempt_rows": 0,
+      "status_counts": {
+        "ok": 199,
+        "skipped_no_source": 7,
+        "invalid_output": 1
+      },
+      "http_status_counts": {
+        "200": 400,
+        "429": 179
+      },
+      "code_commit": "a39c55b320999fe13ae0bf718c4f9bdf833c72ab"
+    },
+    {
+      "figure": "F3",
+      "panel": "API cost, USD (all attempts; reconstructed, not billing-reconciled)",
+      "model": "inkling",
+      "value": 0.40285309999999985,
+      "source_file": "inputs/report_inkling.json",
+      "source_path": "operations.cost_usd",
+      "run_filter": 1,
+      "attempt_rows": 207,
+      "superseded_attempt_rows": 0,
+      "status_counts": {
+        "ok": 200,
+        "skipped_no_source": 7
+      },
+      "http_status_counts": {
+        "200": 401
+      },
+      "code_commit": "97b68011a8f4ef5ce1b169324aaeb539e0d5737a"
+    },
+    {
+      "figure": "F3",
+      "panel": "API cost, USD (all attempts; reconstructed, not billing-reconciled)",
+      "model": "muse",
+      "value": 1.8701275000000022,
+      "source_file": "inputs/report_muse.json",
+      "source_path": "operations.cost_usd",
+      "run_filter": 1,
+      "attempt_rows": 355,
+      "superseded_attempt_rows": 148,
+      "status_counts": {
+        "ok": 200,
+        "skipped_no_source": 7
+      },
+      "http_status_counts": {
+        "200": 402,
+        "412": 446
+      },
+      "code_commit": "97b68011a8f4ef5ce1b169324aaeb539e0d5737a"
+    },
+    {
+      "figure": "F3",
+      "panel": "Claim latency P95, s (ok + invalid_output rows)",
+      "model": "nemotron",
+      "value": 87.3604,
+      "source_file": "inputs/report_nemotron_run1.json",
+      "source_path": "operations.claim_latency_s.p95",
+      "run_filter": 1,
+      "attempt_rows": 207,
+      "superseded_attempt_rows": 0,
+      "status_counts": {
+        "ok": 199,
+        "skipped_no_source": 7,
+        "invalid_output": 1
+      },
+      "http_status_counts": {
+        "200": 400,
+        "429": 179
+      },
+      "code_commit": "a39c55b320999fe13ae0bf718c4f9bdf833c72ab"
+    },
+    {
+      "figure": "F3",
+      "panel": "Claim latency P95, s (ok + invalid_output rows)",
+      "model": "inkling",
+      "value": 13.228200000000001,
+      "source_file": "inputs/report_inkling.json",
+      "source_path": "operations.claim_latency_s.p95",
+      "run_filter": 1,
+      "attempt_rows": 207,
+      "superseded_attempt_rows": 0,
+      "status_counts": {
+        "ok": 200,
+        "skipped_no_source": 7
+      },
+      "http_status_counts": {
+        "200": 401
+      },
+      "code_commit": "97b68011a8f4ef5ce1b169324aaeb539e0d5737a"
+    },
+    {
+      "figure": "F3",
+      "panel": "Claim latency P95, s (ok + invalid_output rows)",
+      "model": "muse",
+      "value": 12.4704,
+      "source_file": "inputs/report_muse.json",
+      "source_path": "operations.claim_latency_s.p95",
+      "run_filter": 1,
+      "attempt_rows": 355,
+      "superseded_attempt_rows": 148,
+      "status_counts": {
+        "ok": 200,
+        "skipped_no_source": 7
+      },
+      "http_status_counts": {
+        "200": 402,
+        "412": 446
+      },
+      "code_commit": "97b68011a8f4ef5ce1b169324aaeb539e0d5737a"
+    },
+    {
+      "figure": "F4",
+      "criterion": "Quality (AUROC / agreement)",
+      "model": "nemotron",
+      "cell": "AUROC 0.744\nagree 0.673",
+      "kind": "measured"
+    },
+    {
+      "figure": "F4",
+      "criterion": "False Entailment",
+      "model": "nemotron",
+      "cell": "12/48 = 0.250",
+      "kind": "measured"
+    },
+    {
+      "figure": "F4",
+      "criterion": "Error / invalid rate",
+      "model": "nemotron",
+      "cell": "invalid+error 1/200",
+      "kind": "measured"
+    },
+    {
+      "figure": "F4",
+      "criterion": "Stability (determinism)",
+      "model": "nemotron",
+      "cell": "3 runs: 154/199 identical\n(separate note,\nnot compared)",
+      "kind": "note"
+    },
+    {
+      "figure": "F4",
+      "criterion": "Cost / latency",
+      "model": "nemotron",
+      "cell": "$0.000 · P95 87.4s",
+      "kind": "measured"
+    },
+    {
+      "figure": "F4",
+      "criterion": "Chinese / cross-lingual",
+      "model": "nemotron",
+      "cell": "Phase 1 未測\n(not tested)",
+      "kind": "untested"
+    },
+    {
+      "figure": "F4",
+      "criterion": "Quality (AUROC / agreement)",
+      "model": "inkling",
+      "cell": "AUROC 0.799\nagree 0.710",
+      "kind": "measured"
+    },
+    {
+      "figure": "F4",
+      "criterion": "False Entailment",
+      "model": "inkling",
+      "cell": "9/48 = 0.188",
+      "kind": "measured"
+    },
+    {
+      "figure": "F4",
+      "criterion": "Error / invalid rate",
+      "model": "inkling",
+      "cell": "invalid+error 0/200",
+      "kind": "measured"
+    },
+    {
+      "figure": "F4",
+      "criterion": "Stability (determinism)",
+      "model": "inkling",
+      "cell": "Phase 1 未測\n(not tested)",
+      "kind": "untested"
+    },
+    {
+      "figure": "F4",
+      "criterion": "Cost / latency",
+      "model": "inkling",
+      "cell": "$0.403 · P95 13.2s",
+      "kind": "measured"
+    },
+    {
+      "figure": "F4",
+      "criterion": "Chinese / cross-lingual",
+      "model": "inkling",
+      "cell": "Phase 1 未測\n(not tested)",
+      "kind": "untested"
+    },
+    {
+      "figure": "F4",
+      "criterion": "Quality (AUROC / agreement)",
+      "model": "muse",
+      "cell": "AUROC 0.792\nagree 0.690",
+      "kind": "measured"
+    },
+    {
+      "figure": "F4",
+      "criterion": "False Entailment",
+      "model": "muse",
+      "cell": "11/48 = 0.229",
+      "kind": "measured"
+    },
+    {
+      "figure": "F4",
+      "criterion": "Error / invalid rate",
+      "model": "muse",
+      "cell": "invalid+error 0/200",
+      "kind": "measured"
+    },
+    {
+      "figure": "F4",
+      "criterion": "Stability (determinism)",
+      "model": "muse",
+      "cell": "Phase 1 未測\n(not tested)",
+      "kind": "untested"
+    },
+    {
+      "figure": "F4",
+      "criterion": "Cost / latency",
+      "model": "muse",
+      "cell": "$1.870 · P95 12.5s",
+      "kind": "measured"
+    },
+    {
+      "figure": "F4",
+      "criterion": "Chinese / cross-lingual",
+      "model": "muse",
+      "cell": "Phase 1 未測\n(not tested)",
+      "kind": "untested"
+    }
+  ]
+}
