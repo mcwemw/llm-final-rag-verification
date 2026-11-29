@@ -2,7 +2,7 @@
 
 > **性質**：程序更正紀錄，**不修改任何規則**，也**不覆寫、不 amend** v1／v2。
 > `spec-sheets/GATE-RANK-PREREG.md`（v2 內容）原樣保留；v1、v2 的 commit 與版本歷史全部保留。
-> **決議（Emma，2026-11-29）**：採方案 A —— 已完成的 Inkling C1 兩個 runs **納入** Gate／Rank，依 v2 規則計算；**不另花 US$0.82 重跑**。
+> **決議（Emma，2026-11-29）**：採方案 A —— Inkling C1 共三個 protocol runs：既有 Phase 1 一個，加上 Stage 2 C1 兩個。三個 runs 均納入本次 Gate／Rank，依 v2 規則計算；**不另花 US$0.82 重跑**。
 > 原則：程序透明優先於形式上完美的時間線。**結果可以採用，但程序偏差不會被良好表現抵銷。**
 >
 > **v1（`4c1bc50`，08:26:16）是本次分析唯一合法的 pre-data 錨點。**
@@ -173,7 +173,7 @@ judge 程式碼在 `97b6801` 與 `774b481` 之間沒有差異。
 
 | 項目 | 決議 |
 |---|---|
-| Inkling C1 兩個 runs | 納入 Gate／Rank，依 v2 計算，並附本更正紀錄 |
+| Inkling C1 runs | Inkling C1 共三個 protocol runs：既有 Phase 1 一個，加上 Stage 2 C1 兩個。三個 runs 均納入本次 Gate／Rank，依 v2 計算，並附本更正紀錄 |
 | 重跑（約 US$0.82） | 不執行 |
 | v1／v2 | 原樣保留，不覆寫、不 amend |
 | 原始實驗資料 | 全部保留 |
