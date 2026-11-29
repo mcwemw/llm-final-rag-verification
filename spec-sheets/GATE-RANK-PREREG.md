@@ -4,6 +4,24 @@
 > 🔴 v1 與 v2 **皆在任何補跑 API 呼叫之前**凍結 —— 修訂發生在看到任何 Inkling/Muse 結果之前，非事後調參。
 > 目的＝防「看到結果後才調門檻／排序」= 把閘擬合到資料（本研究批判的 trustworthy sin）。v2 定版後，補跑開始前不得再改。
 
+## 版本紀錄（Changelog）
+**v2 取代 v1，為後續執行的唯一有效版本。** 兩版皆在任何補跑 API 呼叫之前凍結（pre-data，非事後調參）；v1 保留作歷史紀錄、不覆寫。
+
+- **v1**：公開 commit `4c1bc50036c24756fa528f79fba434531c8e12cb`，SHA-256 `fbe957340f389b5daa772c44acd6c301ceb175a55eb0e97a8f7dc53d2c59f74f`，凍結 2026-11-29。
+- **v2**：Emma 核准 2026-11-29。v2 自身的公開 commit / timestamp / SHA-256 於 push 後記於結果附錄與團隊紀錄（檔案不含自身 hash）。
+
+**六項規則修訂及理由（v1 → v2）**
+1. **分析單位** — 維持。(run,claim) 取最後一筆、per-run own-valid、invalid/skip 不計 0、跨模型 common-valid 並列 own-valid。
+2. **FE / Gold Agreement** — 維持。3-run 平均比較、容差 ±0.03 / ±0.02、列各 run 個別值。
+3. **Determinism** — 操作化（新增可計算定義）。正類=gold hallucination、判官分數 <0.5=預測 hallucination、valid claims 算 F1、3 個 per-run F1 樣本變異數（ddof=1）、容差 ±0.005。**理由**：讓 variance 能實際計算且獨立重現。
+4. **Invalid Output Rate** — 由「3 runs 聚合 ≤1%」改為 **per-run ≤1%**（分母=207−7skip=200，每 run 最多 2 個最終 invalid）。**理由**：per-run 較嚴、避免聚合稀釋單一 run 的異常。
+5. **Cost** — 由「實際 per-run 帳單」改為 **token × 預先固定定價表**（帳單只有月度加總、拆不到 per-run），帳單另行並列揭露、Nemotron $0 observed。**理由**：per-run 帳單不可得；token 口徑可重現且不可事後操弄。
+6. **三 runs 資格** — 新增。未滿 3 runs 標 INCOMPLETE、不得被選定。**理由**：1 run 無法計算 determinism、不足以選定判官。
+
+**兩項資料更正**
+- Fireworks 預付餘額更正為 **US$3.86**（非 US$2.88）；Inkling 硬上限仍 US$1.00、不需加值。
+- **移除錯誤的「Noa PR #4」歸因**（此 repo PR #4 實為中文斷句/對齊器，非 Noa 資料）。中文 descope 理由只保留「repo 缺中文評估集、Gold 及明確 owner」；中文/跨語言仍列 Future Work，決議不變。
+
 ## 範圍
 - **資料集**：`calib_v1.1`，context = `cited_span`（與 Phase 1 同規，不切換）。
 - **用途**：在 calib_v1.1 上對候選做 **Gate → Rank**，產出正式判官選定。
