@@ -30,6 +30,16 @@ gold (e.g. calib_v1.1, gold rules v1.1) instead of re-segmenting. Each claim is 
 bundle's citations with blocks/aligner.align. The claims file is checked against the set's
 manifest.json, and the set name, manifest sha256 and gold rules version go into the run manifest,
 so results under different gold rules can never be mixed.
+
+--price-table <frozen cost_pricing_table.json> (Muse C1, Emma 2026-12-01): turns on the cost guard
+(blocks/cost_guard.py) for the RAGAS judge. Every HTTP attempt is logged to token_log.jsonl
+(schema muse-c1-token-log-v1) and charged to budget_ledger.jsonl; --max-cost-usd (required) is a
+cumulative cap over every run in --out, checked before each attempt; the fail-safe stops of the
+guard apply (HTTP 200 without usage, HTTP 400, 3 failures per claim, 10 failures in a row, missing
+cached split > 10 %). A halt is latched in guard_state.json: the runner refuses to resume until a
+reviewer clears it with --clear-halt "<who reviewed, why>". No run starts the next one by itself.
+The cap is cumulative only within ONE --out folder: all three Muse C1 runs must use the same --out
+(docs/MUSE_C1_RUNBOOK.md). The budget and stops are based on budget_ledger.jsonl, not token_log.jsonl.
 """
 from __future__ import annotations
 
@@ -78,7 +88,7 @@ EST_TOKENS = {
     ("selfcheck", "openai/gpt-oss-20b"): (1059, 307),
 }
 STOP_ERRORS = ("RateLimitError", "AuthenticationError", "PermissionDeniedError",
-               "APIConnectionError", "NotFoundError", "InternalServerError")
+               "APIConnectionError", "NotFoundError", "InternalServerError", "GuardStop")
 
 
 class BudgetExceeded(Exception):
@@ -142,14 +152,15 @@ def packages() -> dict:
     return out
 
 
-def make_scorer(name: str, args, price_in, price_out):
+def make_scorer(name: str, args, price_in, price_out, guard=None):
     from blocks import baselines as b
     if name == "presence":
         return b.PresenceOnlyScorer()
     common = dict(provider=args.provider, model=args.model, seed=args.seed,
                   price_in_per_mtok=price_in, price_out_per_mtok=price_out)
     if name == "ragas":
-        return b.RagasScorer(temperature=args.ragas_temperature, context=args.ragas_context, **common)
+        return b.RagasScorer(temperature=args.ragas_temperature, context=args.ragas_context, guard=guard,
+                             **common)
     if name == "selfcheck":
         return b.SelfCheckGPTScorer(n_samples=args.sc_samples, **common)
     raise ValueError(name)
@@ -182,7 +193,10 @@ def scorer_stub_config(name: str, args) -> dict:
             "ragas_temperature": args.ragas_temperature if name == "ragas" else None,
             "ragas_context": args.ragas_context if name == "ragas" else None,
             "sc_samples": args.sc_samples if name == "selfcheck" else None,
-            "threshold": args.threshold}
+            "threshold": args.threshold,
+            # only present when the guard is on, so legacy run folders still resume
+            **({"cost_guard_price_table": args.price_table_sha256, "cost_cap_usd": args.max_cost_usd}
+               if getattr(args, "price_table_sha256", None) and name == "ragas" else {})}
 
 
 def main() -> None:
@@ -210,8 +224,26 @@ def main() -> None:
     ap.add_argument("--sc-samples", type=int, default=3)
     ap.add_argument("--price-in", type=float, default=None, help="USD per 1M input tokens")
     ap.add_argument("--price-out", type=float, default=None, help="USD per 1M output tokens")
-    ap.add_argument("--max-cost-usd", type=float, default=2.0, help="hard cap on actual cost in --out")
+    ap.add_argument("--max-cost-usd", type=float, default=None,
+                    help="hard cap on actual cost in --out (default 2.0; required with --price-table)")
+    ap.add_argument("--price-table", default=None,
+                    help="frozen cost_pricing_table.json: turns on the cost guard (RAGAS judge only)")
+    ap.add_argument("--clear-halt", default=None, metavar="NOTE",
+                    help="clear a cost-guard halt after review; NOTE = who reviewed it and why")
     args = ap.parse_args()
+    args.price_table_sha256 = None
+    if args.price_table:
+        from blocks.cost_guard import PriceTable
+        if args.max_cost_usd is None:
+            sys.exit("--price-table needs an explicit --max-cost-usd (the approved cumulative cap)")
+        if args.scorers != "ragas":
+            sys.exit("the cost guard covers the RAGAS judge only: use --scorers ragas")
+        table = PriceTable(args.price_table)
+        args.price_table_sha256 = table.sha256
+    elif args.clear_halt:
+        sys.exit("--clear-halt only applies with --price-table")
+    if args.max_cost_usd is None:
+        args.max_cost_usd = 2.0
     warnings.filterwarnings("ignore", category=DeprecationWarning)
 
     from blocks.baselines import PROVIDERS
@@ -220,6 +252,11 @@ def main() -> None:
     price_in = args.price_in if args.price_in is not None else (price[0] if price else None)
     price_out = args.price_out if args.price_out is not None else (price[1] if price else None)
     price_source = "command line" if args.price_in is not None else (price[2] if price else None)
+    if args.price_table:
+        if args.price_in is not None or args.price_out is not None:
+            sys.exit("--price-table sets the prices; do not pass --price-in / --price-out")
+        price_in, price_out = table.uncached_input, table.output
+        price_source = f"{args.price_table} (sha256 {table.sha256}, Standard, cached split applied per attempt)"
     scorer_names = args.scorers.split(",")
     if any(n != "presence" for n in scorer_names) and (price_in is None or price_out is None):
         sys.exit(f"No known price for {args.provider}/{args.model}: pass --price-in and --price-out.")
@@ -299,6 +336,21 @@ def main() -> None:
     if condition["code"]["git_dirty"]:
         print("WARNING: tracked files have uncommitted changes; results are not reportable (git_dirty=true).")
 
+    guard = None
+    if args.price_table:
+        from blocks.cost_guard import CostGuard
+        guard = CostGuard(out, table, run_id=manifest["run_id"], method="ragas-llm-judge", model=args.model,
+                          max_cost_usd=args.max_cost_usd, max_output_tokens=4096)
+        if guard.halted and args.clear_halt:
+            guard.clear_halt(args.clear_halt)
+            print(f"halt cleared: {args.clear_halt}", flush=True)
+        if guard.halted:
+            sys.exit(f"Cost guard HALTED: {guard.halted['reason']} ({guard.halted['detail']}). "
+                     "Nothing was sent. Review it (Emma), then rerun with --clear-halt \"<who, why>\".")
+        manifest["cost_guard"] = {"price_table": args.price_table, "price_table_sha256": table.sha256,
+                                  "cap_usd": args.max_cost_usd, "cap_scope": "cumulative over every run in --out",
+                                  "token_log": "token_log.jsonl", "budget_ledger": "budget_ledger.jsonl"}
+
     rows_path = out / "scores.jsonl"
     done: dict[tuple, dict] = {}
     if rows_path.exists():
@@ -306,6 +358,8 @@ def main() -> None:
             r = json.loads(line)
             done[(r["method"], r["run"], r["bundle"], r["claim_id"])] = r  # last row wins
     spent = sum(r["cost_usd"] for r in done.values())
+    if guard is not None:
+        spent = guard.spent  # every attempt charged so far (ledger), incl. failed and superseded ones
     n_resp = len(ids)
     print(f"{manifest['run_id']}: {n_resp} bundles, {len(items)} claims "
           f"({condition['dataset']['n_hallucinated']} hallucinated), {args.runs} run(s); "
@@ -316,7 +370,7 @@ def main() -> None:
     stopped = None
     with rows_path.open("a", encoding="utf-8") as fout:
         for name in scorer_names:
-            scorer = make_scorer(name, args, price_in, price_out)
+            scorer = make_scorer(name, args, price_in, price_out, guard=guard)
             method = scorer.name
             cfg = getattr(scorer, "config", {"method": method})
             manifest["scorers"][name] = {"method": method, "condition": condition["scorers"][name],
@@ -341,6 +395,8 @@ def main() -> None:
                             raise BudgetExceeded(f"budget ${args.max_cost_usd} reached (spent ${spent:.4f})")
                         if hasattr(scorer, "set_question"):
                             scorer.set_question(bundle["question"])
+                        if guard is not None:
+                            guard.begin_claim(run, stem, cid)
                         row = {"run_id": manifest["run_id"], "method": method, "run": run,
                                "bundle": stem, "claim_id": key[3], "char_start": c.char_start,
                                "char_end": c.char_end, "claim": c.claim_text,
@@ -363,7 +419,9 @@ def main() -> None:
                         except Exception as e:  # noqa: BLE001 — recorded, never swallowed as 0
                             usage = getattr(scorer, "last_usage", {})
                             cost = 0.0
-                            if usage and price_in is not None:
+                            if guard is not None:
+                                cost = guard.ctx["observed_usd"]
+                            elif usage and price_in is not None:
                                 cost = (usage.get("prompt_tokens", 0) * price_in
                                         + usage.get("completion_tokens", 0) * price_out) / 1e6
                             row.update(score=None, status="error",
@@ -384,6 +442,9 @@ def main() -> None:
                                    http_status=[h["status"] for h in http],
                                    llm_calls=u.get("calls", 0), http_requests=u.get("http_requests", 0),
                                    retries=max(0, u.get("http_requests", 0) - u.get("calls", 0)))
+                        g = getattr(scorer, "last_guard", None)
+                        if g is not None:
+                            row.update(budget_charge_usd=g["charged_usd"], cost_basis_counts=g["cost_basis_counts"])
                         nli = getattr(scorer, "last_nli", None)
                         if nli is not None:
                             row.update(nli_pairs=nli["pairs"], nli_ms=round(nli["ms"], 1))
@@ -394,7 +455,7 @@ def main() -> None:
                                                          .isoformat(timespec="seconds"),
                                                          "calls": calls, "http": http},
                                                         ensure_ascii=False) + "\n")
-                        spent += row["cost_usd"]
+                        spent = guard.spent if guard is not None else spent + row["cost_usd"]
                         done[key] = row
                         fout.write(json.dumps(row, ensure_ascii=False) + "\n")
                         fout.flush()
@@ -407,7 +468,10 @@ def main() -> None:
                           f"{time.perf_counter() - t0:.0f}s, spent ${spent:.4f})", flush=True)
             except BudgetExceeded as e:
                 stopped = str(e)
-                print(f"STOP: {stopped}. Rerun the same command to resume.", flush=True)
+                if guard is not None and guard.halted:
+                    print(f"STOP (cost guard halt, latched): {stopped}. Needs review before any rerun.", flush=True)
+                else:
+                    print(f"STOP: {stopped}. Rerun the same command to resume.", flush=True)
             finally:
                 if hasattr(scorer, "close"):
                     scorer.close()
@@ -472,6 +536,8 @@ def main() -> None:
                 break
 
     summary["stopped"] = stopped
+    if guard is not None:
+        summary["cost_guard"] = guard.summary()
     summary["cost_usd_actual_total"] = spent
     (out / "summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
     print(json.dumps({k: {kk: v[kk] for kk in ("f1_mean", "det_var_f1_population", "determinism_trusted",

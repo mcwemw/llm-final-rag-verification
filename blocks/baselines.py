@@ -202,6 +202,7 @@ class RagasScorer:
         max_retries: int = 6,
         llm: Any = None,
         client: Any = None,
+        guard: Any = None,
     ) -> None:
         if context not in ("cited_span", "all_docs"):
             raise ValueError("context must be 'cited_span' or 'all_docs'")
@@ -225,6 +226,11 @@ class RagasScorer:
         self._calls: list[dict] = []  # per LLM call of the current claim (judge audit log)
         self._http: list[dict] = []   # per HTTP attempt of the current claim
         self._loop = asyncio.new_event_loop()  # one persistent loop: AsyncOpenAI must not hop loops
+        # blocks.cost_guard.CostGuard (Muse C1): attempt-level token log, budget, fail-safe stops.
+        # With a guard the SDK does not retry; every HTTP attempt goes through the guard.
+        self._guard = guard
+        if guard is not None and llm is not None:
+            raise ValueError("a cost guard needs the OpenAI client, not a prebuilt llm")
         _warn_prices("RagasScorer", price_in_per_mtok, price_out_per_mtok)
 
         import ragas
@@ -248,10 +254,12 @@ class RagasScorer:
                                                      if "ratelimit" in k.lower() or k.lower() == "retry-after"}})
 
                 client = AsyncOpenAI(api_key=_api_key(provider, api_key), base_url=self.base_url,
-                                     max_retries=max_retries,
+                                     max_retries=0 if guard is not None else max_retries,
                                      http_client=httpx.AsyncClient(
                                          event_hooks={"request": [on_request], "response": [on_response]},
                                          timeout=120))
+            elif guard is not None:
+                client = client.with_options(max_retries=0)
             self._wrap_usage(client)
             kwargs = {}
             if temperature is not None:
@@ -270,10 +278,17 @@ class RagasScorer:
         """Intercept chat.completions.create to read `usage` from every raw response."""
         completions = client.chat.completions
         orig = completions.create
+        raw_create = completions.with_raw_response.create  # bound before create is replaced
 
         async def create(*args: Any, **kwargs: Any) -> Any:
             t0 = time.perf_counter()
-            resp = await orig(*args, **kwargs)
+            if self._guard is None:
+                resp = await orig(*args, **kwargs)
+            else:
+                async def send() -> tuple:  # exactly one HTTP attempt
+                    raw = await raw_create(*args, **kwargs)
+                    return raw.http_response.status_code, raw.parse(), dict(raw.headers)
+                resp = await self._guard.guarded_call(send, kwargs)
             self._usage.add_response(resp)
             self._calls.append(_call_record(resp, kwargs, (time.perf_counter() - t0) * 1000))
             return resp
@@ -292,6 +307,15 @@ class RagasScorer:
         return self._http
 
     @property
+    def last_guard(self) -> dict | None:
+        """Cost-guard accounting of the last claim (charged vs observed cost, cost bases)."""
+        if self._guard is None or self._guard.ctx is None:
+            return None
+        c = self._guard.ctx
+        return {"charged_usd": c["charged_usd"], "observed_usd": c["observed_usd"],
+                "cost_basis_counts": dict(c["cost_basis_counts"])}
+
+    @property
     def last_usage(self) -> dict:
         return self._usage.last
 
@@ -304,6 +328,8 @@ class RagasScorer:
         return self._usage.last_retries
 
     def _cost(self) -> float:
+        if self._guard is not None and self._guard.ctx is not None:
+            return self._guard.ctx["observed_usd"]  # cached split applied where reported
         return self._usage.cost(self._usage.last, self.price_in, self.price_out)
 
     # -- interface ------------------------------------------------------------
@@ -318,7 +344,13 @@ class RagasScorer:
                 "model": self.model, "temperature": self.temperature, "top_p": self.top_p,
                 "seed": self.seed, "max_tokens": self.max_tokens, "context": self.context, "cache": None,
                 "prompt_version": f"ragas=={self.ragas_version} Faithfulness (collections)",
-                "price_in_per_mtok": self.price_in, "price_out_per_mtok": self.price_out}
+                "price_in_per_mtok": self.price_in, "price_out_per_mtok": self.price_out,
+                **({"cost_guard": {"price_table_sha256": self._guard.prices.sha256,
+                                   "cap_usd": self._guard.max_cost_usd, "sdk_max_retries": 0,
+                                   "claim_fail_cap": self._guard.claim_fail_cap,
+                                   "run_fail_cap": self._guard.run_fail_cap,
+                                   "missing_split_max": self._guard.missing_split_max}}
+                   if self._guard is not None else {})}
 
     def score(self, claim: AlignedClaim, cited_docs: list[dict]) -> ScorerResult:
         t0 = time.perf_counter()
