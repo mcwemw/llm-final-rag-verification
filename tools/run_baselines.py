@@ -38,6 +38,8 @@ cumulative cap over every run in --out, checked before each attempt; the fail-sa
 guard apply (HTTP 200 without usage, HTTP 400, 3 failures per claim, 10 failures in a row, missing
 cached split > 10 %). A halt is latched in guard_state.json: the runner refuses to resume until a
 reviewer clears it with --clear-halt "<who reviewed, why>". No run starts the next one by itself.
+The cap is cumulative only within ONE --out folder: all three Muse C1 runs must use the same --out
+(docs/MUSE_C1_RUNBOOK.md). The budget and stops are based on budget_ledger.jsonl, not token_log.jsonl.
 """
 from __future__ import annotations
 

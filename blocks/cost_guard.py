@@ -31,13 +31,16 @@ A run-level stop is latched: every later attempt in the process is refused befor
 retry layers above this one, e.g. instructor, cannot get a request out), and guard_state.json in the
 output folder keeps the halt, so a rerun refuses to start until a person clears it.
 
-Files in the output folder
-    token_log.jsonl      schema muse-c1-token-log-v1: one line per HTTP attempt that got an HTTP
-                         status, with no claim / prompt / response text. Observed usage only:
-                         cost_usd is null when there is no usage (never a conservative estimate).
-    budget_ledger.jsonl  one line per attempt that was sent, including transport failures with no
-                         HTTP status: the amount charged against the cap and why. The cap is
-                         enforced on the sum of this file. Also records halts and halt clearances.
+Files in the output folder (two ledgers; see docs/MUSE_C1_RUNBOOK.md)
+    token_log.jsonl      schema muse-c1-token-log-v1. Covers the HTTP attempts that got an HTTP
+                         status, with their usage; no claim / prompt / response text. Observed usage
+                         only: cost_usd is null when there is no usage (never an estimate).
+                         Transport failures (timeout, connection reset: no HTTP status) are NOT in it.
+    budget_ledger.jsonl  covers EVERY attempt that was sent, including transport failures with no
+                         HTTP status: the amount charged against the cap and why. Also records halts
+                         and halt clearances.
+                         The cumulative budget and every stop decision are based on this file, never
+                         on token_log.jsonl alone (which misses transport failures).
     guard_state.json     the halt latch.
 """
 from __future__ import annotations

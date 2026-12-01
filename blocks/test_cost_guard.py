@@ -234,6 +234,40 @@ def test_transport_failure_is_charged_in_the_ledger_and_counts_as_a_failure(make
     assert validate_token_log(recs, table) == []
 
 
+def test_transport_failure_ledger_record_fields_and_numbering(make, table):
+    """Emma round 2 (1): a transport failure (no HTTP status) is in the budget ledger with its error
+    type and attempt number, is charged > 0, and is NOT recorded as token usage."""
+    s, guard, ep, _ = make(script=["connect", {"usage": usage()}])
+    score(s, guard)
+    led = [x for x in log(guard, BUDGET_LEDGER) if x["event"] == "attempt"]
+    call0 = [x for x in led if x["call_index"] == 0]
+    assert [(x["attempt_sent"], x["http_status"]) for x in call0] == [(1, None), (2, 200)]
+    fail = call0[0]
+    assert fail["error_type"] == "APIConnectionError"          # httpx ConnectError as raised by the SDK
+    assert fail["cost_basis"] == "no_usage" and fail["charge_basis"] == "conservative_estimate"
+    assert fail["charge_usd"] > 0 and fail["charge_usd"] == pytest.approx(est_usd(guard, fail))
+    assert guard.spent == pytest.approx(sum(x["charge_usd"] for x in led))   # in the cumulative budget
+    assert fail["spent_usd_after"] == pytest.approx(fail["charge_usd"])
+    # token log: only the HTTP 200 of call 0, numbered attempt 1 of the HTTP attempts, not superseded
+    recs = [r for r in log(guard) if r["call_index"] == 0]
+    assert [(r["attempt"], r["http_status"], r["superseded"]) for r in recs] == [(1, 200, False)]
+    assert guard.n_with_usage == 2                             # the failure is not a usage record
+    assert validate_token_log(log(guard), table) == []
+
+
+def test_transport_failures_count_toward_the_claim_and_run_failure_caps(make):
+    """Emma round 2 (1): transport failures count as failed attempts, never as usage."""
+    s, guard, ep, _ = make(script=["connect"] * 3)
+    with pytest.raises(ClaimFailed):
+        score(s, guard)
+    assert ep.n == 3 and guard.run_consecutive_failures == 3
+    led = [x for x in log(guard, BUDGET_LEDGER) if x["event"] == "attempt"]
+    assert all(x["error_type"] == "APIConnectionError" for x in led)
+    assert [x["attempt_sent"] for x in led] == [1, 2, 3] and all(x["http_status"] is None for x in led)
+    assert all(x["charge_usd"] > 0 for x in led) and guard.spent == pytest.approx(sum(x["charge_usd"] for x in led))
+    assert log(guard) == [] and guard.n_with_usage == 0      # nothing in the token log
+
+
 # ── failure caps ─────────────────────────────────────────────────────────────
 
 def test_three_consecutive_failures_stop_the_claim_not_the_run(make, table):
@@ -245,6 +279,48 @@ def test_three_consecutive_failures_stop_the_claim_not_the_run(make, table):
     score(s, guard, "c2")                                     # the run goes on
     assert ep.n == 5
     assert validate_token_log(log(guard), table) == []
+
+
+def test_instructor_outer_retries_cannot_bypass_the_guard(make):
+    """Emma round 2 (2): regression. instructor (inside RAGAS) retries any exception by calling the
+    guarded create again. After the claim's 3rd consecutive failure, those outer retries must be
+    refused before a request is sent."""
+    s, guard, ep, _ = make(script=[412] * 3)
+    entered = []
+    inner = guard.guarded_call
+
+    async def counting(send, kwargs):                         # every call coming down from instructor
+        entered.append(guard.ctx["consecutive_failures"])
+        return await inner(send, kwargs)
+
+    guard.guarded_call = counting
+    with pytest.raises(ClaimFailed):
+        score(s, guard, "c1")
+    assert len(entered) >= 2                                  # instructor really retried from outside
+    assert entered[1:] == [3] * (len(entered) - 1)            # ... only after the cap was reached
+    assert ep.n == 3                                          # ... and none of those retries was sent
+    led = [x for x in log(guard, BUDGET_LEDGER) if x["event"] == "attempt"]
+    assert len(led) == 3 and {x["call_index"] for x in led} == {0}
+    # a further outer retry of the same claim (no new begin_claim) is refused unsent as well
+    with pytest.raises(ClaimFailed):
+        s.score(CLAIM, DOCS)
+    assert ep.n == 3
+
+
+def test_instructor_outer_retries_cannot_bypass_a_run_halt(make):
+    """Emma round 2 (2): same for a run-level halt (HTTP 400): no outer retry gets a request out."""
+    s, guard, ep, _ = make(script=[400])
+    entered = []
+    inner = guard.guarded_call
+
+    async def counting(send, kwargs):
+        entered.append(1)
+        return await inner(send, kwargs)
+
+    guard.guarded_call = counting
+    with pytest.raises(GuardStop, match="http_400"):
+        score(s, guard)
+    assert len(entered) >= 2 and ep.n == 1
 
 
 def test_ten_consecutive_failures_stop_the_run(make):
