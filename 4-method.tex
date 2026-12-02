@@ -33,3 +33,27 @@ labels (zone~C). The project's contribution is the comparison and the adoption
 recommendation, not a new scoring method.}
 \label{fig:layer}
 \end{figure}
+
+\paragraph{Cost as a measured quantity under uncertain provider telemetry.}
+We treat the per-token cost of each judge candidate as a \emph{measured quantity}, not an
+author contribution, and we report it in a form that is robust to incomplete provider
+telemetry. Billed cost on serverless endpoints depends on a prompt-caching regime whose
+savings are large but provider- and strategy-dependent (41--80\% across major providers in
+controlled measurements)~\citep{donotbreakcache2026}, and the split between cached and
+uncached input is not guaranteed to be present in every response body. We therefore adopt a
+\emph{conservative, cache-neutral upper bound}: when a response reports a cached-token
+split, we price cached and uncached input separately; when it does not, each attempt is
+priced as if \emph{all} input were uncached, which can only over-estimate cost. Reported
+cost is thus an upper bound by construction, and is never a lower bound masquerading as an
+invoice. To keep the figure reproducible we pin the model resource name, the pricing date,
+and the SHA-256 of a frozen price table into every cost record, following the pre-registered,
+frozen-pipeline token-cost methodology of~\citet{codehealthcost2026}; the budget and every
+stop decision are computed from an append-only ledger that includes transport failures, so a
+cost is charged for every attempt actually sent.
+
+\paragraph{Fail-closed accounting.} Because a cost figure is only as trustworthy as the
+telemetry behind it, the harness refuses to guess. An HTTP~200 response that lacks total
+input or output usage halts the run for manual review rather than being scored as zero cost;
+and once the fraction of usage-bearing attempts that lack a cached-token split exceeds a
+pre-registered threshold, no further request is sent. Missing required telemetry therefore
+produces a conservative over-estimate and a halt, never a silent under-count.
