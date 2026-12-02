@@ -14,7 +14,7 @@ US$8 is the **cumulative** hard cap for the whole Muse C1 three-run experiment.
 - **Before every execution or resume:**
   1. Check the cumulative charge so far: the sum of `charge_usd` in `budget_ledger.jsonl` (see §4).
   2. Check the halt state in `guard_state.json`.
-  3. If the folder is halted, do not run. The halt needs review (Emma) first.
+  3. If the folder is halted, do not run. Follow §3a: only Emma can approve clearing the halt.
 - The runner refuses to resume the folder with a different `--max-cost-usd` or price table, because both are part of the run condition.
 
 ```
@@ -55,8 +55,63 @@ Before S5, re-fetch the price pages. If any rate differs from the frozen table, 
 | `service_tier` other than `default` | run halts |
 
 - **A halt is latched in `guard_state.json`.** Later attempts are refused unsent, including instructor's outer retries, and a rerun is refused.
-- **Only after review** may the halt be cleared, with `--clear-halt "<who reviewed, why>"`. The clearance is recorded in the ledger, and the cap does not change.
+- **Only Emma can approve clearing a halt** (see §3a). The clearance is recorded in the ledger, and the cap does not change.
 - **No stop starts the next run by itself.**
+
+## 3a. Partial results and resume (G1, approved by Emma 2026-12-02)
+
+1. **A halt mid-way leaves C1 `INCOMPLETE / HOLD`.**
+2. **Completed runs are descriptive only.** They must be labelled partial / incomplete and never enter the formal ranking.
+3. **`ClaimFailed` is recorded as an error.** It is never a zero score or a valid score.
+4. **Before any resume, review four things:**
+   - the halt reason;
+   - `budget_ledger.jsonl`;
+   - the completed results;
+   - the remaining budget.
+5. **Jimmy must not clear a halt or resume on his own.**
+   - Only Emma's explicit written approval allows `--clear-halt`.
+   - The `--clear-halt` note must cite that approval: date and content.
+6. **Existing partial outputs are never overwritten.**
+   - `scores.jsonl`, `token_log.jsonl` and `budget_ledger.jsonl` are append-only.
+   - The runner **rewrites** `summary.json` and `manifest.json` on every invocation. So before every resume, archive `summary.json`, `manifest.json` and `guard_state.json` with the fail-closed command below.
+   - **Resume only if the command exits 0 and its last line is `ARCHIVE OK: <folder>`.** Any other outcome means the archive is not complete: stop, do not resume, do not request or use `--clear-halt`, and report to Emma. A folder left behind by a failed attempt is not an archive.
+   - A resume uses the same command and the same `--out` (§1). All three runs keep the one cumulative `budget_ledger.jsonl`.
+
+Set `OUT` to the absolute path of the Muse C1 output folder. If `OUT` is unset, empty, still the placeholder, or not a Muse C1 guard folder, the command stops before copying anything. It only copies local files; nothing is sent and the runner is not started.
+
+```
+OUT=/absolute/path/to/muse_c1_out bash -s <<'ARCHIVE'
+set -euo pipefail
+trap 'echo "ARCHIVE FAILED: command failed (line $LINENO): $BASH_COMMAND" >&2' ERR
+fail() { echo "ARCHIVE FAILED: $*" >&2; exit 1; }
+OUT="${OUT:?OUT is not set}"
+case "$OUT" in /*) ;; *) fail "OUT must be an absolute path: $OUT" ;; esac
+[ -d "$OUT" ] || fail "not a directory: $OUT"
+[ -s "$OUT/budget_ledger.jsonl" ] || fail "no budget_ledger.jsonl, not a Muse C1 guard folder: $OUT"
+FILES=(summary.json manifest.json guard_state.json)
+for f in "${FILES[@]}"; do
+  [ -f "$OUT/$f" ] && [ -s "$OUT/$f" ] || fail "source missing or empty: $OUT/$f"
+done
+TS=$(date -u +%Y%m%dT%H%M%SZ)
+DEST="$OUT/archive/$TS"
+mkdir -p "$OUT/archive"
+mkdir "$DEST"                                  # fails if it already exists
+for f in "${FILES[@]}"; do
+  cp -p "$OUT/$f" "$DEST/$f"
+  [ -s "$DEST/$f" ] || fail "copy missing or empty: $DEST/$f"
+  cmp -s "$OUT/$f" "$DEST/$f" || fail "copy differs from source: $f"
+done
+( cd "$DEST" && sha256sum -- "${FILES[@]}" ) > "$DEST/SHA256SUMS"
+[ -s "$DEST/SHA256SUMS" ] || fail "SHA256SUMS missing or empty"
+[ "$(wc -l < "$DEST/SHA256SUMS")" -eq 3 ] || fail "SHA256SUMS must have exactly 3 lines"
+for f in "${FILES[@]}"; do
+  grep -Eq "^[0-9a-f]{64}  $f\$" "$DEST/SHA256SUMS" || fail "no valid checksum line for $f"
+done
+( cd "$DEST" && sha256sum --check --strict --quiet SHA256SUMS ) || fail "checksum verification failed"
+cat "$DEST/SHA256SUMS"
+echo "ARCHIVE OK: $DEST"
+ARCHIVE
+```
 
 ## 4. Pre-run check (read-only)
 
