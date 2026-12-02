@@ -79,7 +79,7 @@ img, d = slide(4); y = title(d, "被評測的技術（Published）")
 bullets(d, [
  "Presence-only（course baseline）· RAGAS（LLM-judge）· NLI-TRUE（cross-encoder）",
  "embedding bge-m3 · course HW1 self-attention",
- "LLM-judge bake-off（serving judges）：Inkling-2 · Nemotron-3-Ultra · Muse-Spark",
+ "LLM-judge bake-off：三個 serving judge，匿名呈現為 System A / B / C。",
  "全部走同一 interface（claim + cited docs → score）才能公平比較。",
 ], 70, y+10)
 S.append(img)
@@ -118,16 +118,16 @@ S.append(img)
 img, d = slide(8); y = title(d, "結果②：三模型 common-valid Rank", "597 = 199 claims × 3 runs")
 cols = [("model", 90), ("FE ↓ (±.03)", 520), ("GA ↑ (±.02)", 900), ("F1 var ddof1 ↓", 1240)]
 for c, x in cols: d.text((x, y+10), c, font=F(30), fill=MUT)
-rows = [("Inkling", ".229167", ".710218", ".000215", GREEN),
-        ("Nemotron", ".215278", ".690117", ".000690", INK),
-        ("Muse", ".222222", ".680067", ".000978", INK)]
+rows = [("System A", ".229167", ".710218", ".000215", GREEN),
+        ("System B", ".215278", ".690117", ".000690", INK),
+        ("System C", ".222222", ".680067", ".000978", INK)]
 yy = y+70
 for name, fe, ga, fv, col in rows:
     d.text((90, yy), name, font=F(34), fill=col)
     d.text((520, yy), fe, font=F(34), fill=INK)
-    d.text((900, yy), ga, font=F(34), fill=(col if name == "Inkling" else INK))
+    d.text((900, yy), ga, font=F(34), fill=(col if name == "System A" else INK))
     d.text((1240, yy), fv, font=F(34), fill=INK); yy += 66
-d.text((70, yy+30), "Lexicographic：FE 三方平手 → GA 分出 Inkling #1（獨自清 ±.02）→ Nemotron #2 / Muse #3。", font=F(28), fill=INK)
+d.text((70, yy+30), "Lexicographic：FE 三方平手 → GA 分出 System A #1（獨自清 ±.02）→ System B #2 / System C #3。", font=F(28), fill=INK)
 d.text((70, yy+80), "※ Rank #1 ≠ Final Judge winner。Final Judge = 團隊共決、UNDECIDED。", font=F(30), fill=RED)
 S.append(img)
 
@@ -136,7 +136,7 @@ img, d = slide(9); y = title(d, "結果③：determinism + cost 軸")
 bullets(d, [
  "determinism：三個 LLM-judge 的 F1 variance 都 > 0 且可量（.0002–.001）；",
  "   embedding / NLI 預期 0 → 這就是「判官穩定度」軸的實證。",
- "cost：Muse 3-run 實測 ledger US$4.553594（exact，含 cached split；上界 US$5.71）。",
+ "cost：System C 3-run 實測 ledger US$4.553594（exact，含 cached split；上界 US$5.71）。",
  "   related work 只有 VeriScore 報 verifier 成本。",
 ], 70, y+10)
 S.append(img)
@@ -156,7 +156,7 @@ S.append(img)
 img, d = slide(11); y = title(d, "限制（誠實欄，單一 home §3）")
 bullets(d, [
  "無 robust winner：GA gap 0.020101 僅略過 ±.02 門檻（多 0.06 claim）→ 不稱穩健。",
- "Muse 曾 INCOMPLETE（本輪補滿）。",
+ "System C 曾 INCOMPLETE（本輪補滿）。",
  "成本 = upper-bound 非 invoice（月底對帳）。",
  "句切啟發式；cosine ≠ entailment（WARN 承接）。",
 ], 70, y+10)
