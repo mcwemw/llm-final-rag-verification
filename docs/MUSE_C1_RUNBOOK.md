@@ -73,17 +73,44 @@ Before S5, re-fetch the price pages. If any rate differs from the frozen table, 
    - The `--clear-halt` note must cite that approval: date and content.
 6. **Existing partial outputs are never overwritten.**
    - `scores.jsonl`, `token_log.jsonl` and `budget_ledger.jsonl` are append-only.
-   - The runner **rewrites** `summary.json` and `manifest.json` on every invocation. So before every resume:
-     1. copy `summary.json`, `manifest.json` and `guard_state.json` to `<out>/archive/<UTC timestamp>/`;
-     2. record their SHA-256.
+   - The runner **rewrites** `summary.json` and `manifest.json` on every invocation. So before every resume, archive `summary.json`, `manifest.json` and `guard_state.json` with the fail-closed command below.
+   - **Resume only if the command exits 0 and its last line is `ARCHIVE OK: <folder>`.** Any other outcome means the archive is not complete: stop, do not resume, do not request or use `--clear-halt`, and report to Emma. A folder left behind by a failed attempt is not an archive.
    - A resume uses the same command and the same `--out` (§1). All three runs keep the one cumulative `budget_ledger.jsonl`.
 
+Set `OUT` to the absolute path of the Muse C1 output folder. If `OUT` is unset, empty, still the placeholder, or not a Muse C1 guard folder, the command stops before copying anything. It only copies local files; nothing is sent and the runner is not started.
+
 ```
-# before an approved resume (read-only copy; nothing is sent)
-TS=$(date -u +%Y%m%dT%H%M%SZ); OUT=<the Muse C1 output folder>
-mkdir -p "$OUT/archive/$TS"
-cp -p "$OUT/summary.json" "$OUT/manifest.json" "$OUT/guard_state.json" "$OUT/archive/$TS/" 2>/dev/null
-sha256sum "$OUT/archive/$TS/"* | tee "$OUT/archive/$TS/SHA256SUMS"
+OUT=/absolute/path/to/muse_c1_out bash -s <<'ARCHIVE'
+set -euo pipefail
+trap 'echo "ARCHIVE FAILED: command failed (line $LINENO): $BASH_COMMAND" >&2' ERR
+fail() { echo "ARCHIVE FAILED: $*" >&2; exit 1; }
+OUT="${OUT:?OUT is not set}"
+case "$OUT" in /*) ;; *) fail "OUT must be an absolute path: $OUT" ;; esac
+[ -d "$OUT" ] || fail "not a directory: $OUT"
+[ -s "$OUT/budget_ledger.jsonl" ] || fail "no budget_ledger.jsonl, not a Muse C1 guard folder: $OUT"
+FILES=(summary.json manifest.json guard_state.json)
+for f in "${FILES[@]}"; do
+  [ -f "$OUT/$f" ] && [ -s "$OUT/$f" ] || fail "source missing or empty: $OUT/$f"
+done
+TS=$(date -u +%Y%m%dT%H%M%SZ)
+DEST="$OUT/archive/$TS"
+mkdir -p "$OUT/archive"
+mkdir "$DEST"                                  # fails if it already exists
+for f in "${FILES[@]}"; do
+  cp -p "$OUT/$f" "$DEST/$f"
+  [ -s "$DEST/$f" ] || fail "copy missing or empty: $DEST/$f"
+  cmp -s "$OUT/$f" "$DEST/$f" || fail "copy differs from source: $f"
+done
+( cd "$DEST" && sha256sum -- "${FILES[@]}" ) > "$DEST/SHA256SUMS"
+[ -s "$DEST/SHA256SUMS" ] || fail "SHA256SUMS missing or empty"
+[ "$(wc -l < "$DEST/SHA256SUMS")" -eq 3 ] || fail "SHA256SUMS must have exactly 3 lines"
+for f in "${FILES[@]}"; do
+  grep -Eq "^[0-9a-f]{64}  $f\$" "$DEST/SHA256SUMS" || fail "no valid checksum line for $f"
+done
+( cd "$DEST" && sha256sum --check --strict --quiet SHA256SUMS ) || fail "checksum verification failed"
+cat "$DEST/SHA256SUMS"
+echo "ARCHIVE OK: $DEST"
+ARCHIVE
 ```
 
 ## 4. Pre-run check (read-only)
