@@ -56,4 +56,6 @@ telemetry behind it, the harness refuses to guess. An HTTP~200 response that lac
 input or output usage halts the run for manual review rather than being scored as zero cost;
 and once the fraction of usage-bearing attempts that lack a cached-token split exceeds a
 pre-registered threshold, no further request is sent. Missing required telemetry therefore
-produces a conservative over-estimate and a halt, never a silent under-count.
+produces a conservative over-estimate, never a silent under-count: the run halts immediately
+when totals are absent, and only once the cached-token-split omission rate exceeds the
+pre-registered threshold when totals are present.
