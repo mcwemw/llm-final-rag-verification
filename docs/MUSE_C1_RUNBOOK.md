@@ -14,7 +14,7 @@ US$8 is the **cumulative** hard cap for the whole Muse C1 three-run experiment.
 - **Before every execution or resume:**
   1. Check the cumulative charge so far: the sum of `charge_usd` in `budget_ledger.jsonl` (see §4).
   2. Check the halt state in `guard_state.json`.
-  3. If the folder is halted, do not run. The halt needs review (Emma) first.
+  3. If the folder is halted, do not run. Follow §3a: only Emma can approve clearing the halt.
 - The runner refuses to resume the folder with a different `--max-cost-usd` or price table, because both are part of the run condition.
 
 ```
@@ -55,8 +55,36 @@ Before S5, re-fetch the price pages. If any rate differs from the frozen table, 
 | `service_tier` other than `default` | run halts |
 
 - **A halt is latched in `guard_state.json`.** Later attempts are refused unsent, including instructor's outer retries, and a rerun is refused.
-- **Only after review** may the halt be cleared, with `--clear-halt "<who reviewed, why>"`. The clearance is recorded in the ledger, and the cap does not change.
+- **Only Emma can approve clearing a halt** (see §3a). The clearance is recorded in the ledger, and the cap does not change.
 - **No stop starts the next run by itself.**
+
+## 3a. Partial results and resume (G1, approved by Emma 2026-12-02)
+
+1. **A halt mid-way leaves C1 `INCOMPLETE / HOLD`.**
+2. **Completed runs are descriptive only.** They must be labelled partial / incomplete and never enter the formal ranking.
+3. **`ClaimFailed` is recorded as an error.** It is never a zero score or a valid score.
+4. **Before any resume, review four things:**
+   - the halt reason;
+   - `budget_ledger.jsonl`;
+   - the completed results;
+   - the remaining budget.
+5. **Jimmy must not clear a halt or resume on his own.**
+   - Only Emma's explicit written approval allows `--clear-halt`.
+   - The `--clear-halt` note must cite that approval: date and content.
+6. **Existing partial outputs are never overwritten.**
+   - `scores.jsonl`, `token_log.jsonl` and `budget_ledger.jsonl` are append-only.
+   - The runner **rewrites** `summary.json` and `manifest.json` on every invocation. So before every resume:
+     1. copy `summary.json`, `manifest.json` and `guard_state.json` to `<out>/archive/<UTC timestamp>/`;
+     2. record their SHA-256.
+   - A resume uses the same command and the same `--out` (§1). All three runs keep the one cumulative `budget_ledger.jsonl`.
+
+```
+# before an approved resume (read-only copy; nothing is sent)
+TS=$(date -u +%Y%m%dT%H%M%SZ); OUT=<the Muse C1 output folder>
+mkdir -p "$OUT/archive/$TS"
+cp -p "$OUT/summary.json" "$OUT/manifest.json" "$OUT/guard_state.json" "$OUT/archive/$TS/" 2>/dev/null
+sha256sum "$OUT/archive/$TS/"* | tee "$OUT/archive/$TS/SHA256SUMS"
+```
 
 ## 4. Pre-run check (read-only)
 
