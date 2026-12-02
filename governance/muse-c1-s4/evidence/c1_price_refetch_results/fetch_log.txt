@@ -1,0 +1,6 @@
+S-PRICING 2026-12-02T15:24:14Z 200 574709 d8ded1819f184e8852c08a54e67d58093c8020b8c590276762c7e01b0c1493b1 https://fireworks.ai/pricing fireworks_pricing.html
+S-MODEL 2026-12-02T15:24:15Z 200 363670 6ff980d218a66b64c416fc4156747775e39e31b92e5e186d55242a8a283c7a62 https://fireworks.ai/models/fireworks/muse-spark-open fireworks_model_muse-spark-open.html
+S-MODEL-MD 2026-12-02T15:24:16Z 200 11192 d935dba53a62132938aeb75843a8038681e2462e3ca130a5e5dec029a6d2c108 https://fireworks.ai/models/fireworks/muse-spark-open.md fireworks_model_muse-spark-open.md.txt
+S-APP-SKU 2026-12-02T15:24:16Z 200 229688 babf9c3369b3fc76f566e585fcc48a14fc349bac5a2de0144ebe536b41fc6390 https://app.fireworks.ai/models/fireworks/muse-spark-open app_fireworks_model_muse-spark-open.html
+S-DOC-CACHE 2026-12-02T15:24:18Z 200 436995 b4feb0abd163b64c2733a46fba9f15b1a73bb1f008a160746b1edb78d41250ad https://docs.fireworks.ai/guides/prompt-caching docs_prompt-caching.html
+S-DOC-API 2026-12-02T15:24:18Z 200 810238 69b281d07941b8929e29163317044e95a326a25f280b8ed07136d05889e136bb https://docs.fireworks.ai/api-reference/post-chatcompletions docs_api-reference_chat-completions.html

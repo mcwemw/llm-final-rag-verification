@@ -1,0 +1,15 @@
+frozen table sha256 3de23cd506d6f3aae494afc4010ae7607eec82c1cee38b9452066bf019c57345
+frozen Standard (uncached/cached/output) = (1.25, 0.15, 4.25)
+
+S-PRICING    new=(1.25, 0.15, 4.25)  old_snapshot=(1.25, 0.15, 4.25)  MATCH  bytes_identical_to_S2=False
+S-MODEL      new=(1.25, 0.15, 4.25)  old_snapshot=(1.25, 0.15, 4.25)  MATCH  bytes_identical_to_S2=False
+S-MODEL-MD   new=(1.25, 0.15, 4.25)  old_snapshot=(1.25, 0.15, 4.25)  MATCH  bytes_identical_to_S2=True
+S-APP-SKU    new=(1.25, 0.15, 4.25)  old_snapshot=(1.25, 0.15, 4.25)  MATCH  bytes_identical_to_S2=False
+S-DOC-CACHE  new=None  old_snapshot=None  n/a (doc page, no rates)  bytes_identical_to_S2=False
+S-DOC-API    new=None  old_snapshot=None  n/a (doc page, no rates)  bytes_identical_to_S2=False
+
+Priority (reference only, not used): new=(1.875, 0.225, 6.375) frozen=(1.875, 0.225, 6.375) MATCH
+S-DOC-API mentions cached_tokens: True | reasoning_tokens: True
+S-DOC-CACHE says caching enabled by default: True
+
+RATE SOURCES DIFFERENT: 0

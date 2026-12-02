@@ -1,0 +1,84 @@
+{
+  "model": "accounts/fireworks/models/muse-spark-open",
+  "cap_usd": 0.01,
+  "max_tokens": 32,
+  "conservative_estimate_per_call_usd": 0.00367725,
+  "total_charged_upper_usd": 0.002462,
+  "calls_sent": 2,
+  "records": [
+    {
+      "call": 1,
+      "sent": true,
+      "utc": "2026-12-02T15:11:21Z",
+      "latency_s": 1.081,
+      "http_status": 200,
+      "fireworks_headers": {
+        "fireworks-cached-prompt-tokens": "0",
+        "fireworks-conversation-options": "{\"conversation_style\": \"muse_spark\", \"reasoning_effort\": \"xhigh\", \"reasoning_history\": \"preserved\", \"thinking_mode\": null, \"thinking_budget_tokens\": null, \"tool_choice\": \"auto\", \"parallel_tool_calls\": true, \"response_format\": null, \"grammar\": true, \"safe_tokenization\": true}",
+        "fireworks-prompt-tokens": "876",
+        "fireworks-sampling-options": "{\"max_tokens\": 32, \"temperature\": 0.0, \"top_k\": 64, \"top_p\": 1, \"min_p\": 0.0, \"typical_p\": 1.0, \"frequency_penalty\": 0.0, \"presence_penalty\": 0.0, \"repetition_penalty\": 1.0, \"mirostat_target\": null, \"mirostat_lr\": 0.1, \"cycle_multiplier\": 0.0, \"cycle_base\": 0.0, \"cycle_allowed_length\": 0, \"cycle_sequence_breakers\": []}",
+        "fireworks-server-processing-time": "0.288",
+        "fireworks-server-time-to-first-token": "0.181",
+        "fireworks-speculation-prompt-matched-tokens": "0",
+        "x-request-id": "chatcmpl-310ff6cdf26d466f85cb6a7658d0fd72"
+      },
+      "request_sha256": "2acb0b6e2c752c2bf48abfda9822d14fa561192957d255040fec781276e593af",
+      "usage_raw": {
+        "prompt_tokens": 876,
+        "total_tokens": 908,
+        "completion_tokens": 32,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 29
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 29
+        }
+      },
+      "service_tier": null,
+      "model_returned": "accounts/fireworks/models/muse-spark-open",
+      "body_cached_class": "cached_int",
+      "body_cached_tokens_raw": 0,
+      "observed_cost_upper_usd": 0.001231
+    },
+    {
+      "call": 2,
+      "sent": true,
+      "utc": "2026-12-02T15:11:22Z",
+      "latency_s": 1.106,
+      "http_status": 200,
+      "fireworks_headers": {
+        "fireworks-cached-prompt-tokens": "832",
+        "fireworks-conversation-options": "{\"conversation_style\": \"muse_spark\", \"reasoning_effort\": \"xhigh\", \"reasoning_history\": \"preserved\", \"thinking_mode\": null, \"thinking_budget_tokens\": null, \"tool_choice\": \"auto\", \"parallel_tool_calls\": true, \"response_format\": null, \"grammar\": true, \"safe_tokenization\": true}",
+        "fireworks-prompt-tokens": "876",
+        "fireworks-sampling-options": "{\"max_tokens\": 32, \"temperature\": 0.0, \"top_k\": 64, \"top_p\": 1, \"min_p\": 0.0, \"typical_p\": 1.0, \"frequency_penalty\": 0.0, \"presence_penalty\": 0.0, \"repetition_penalty\": 1.0, \"mirostat_target\": null, \"mirostat_lr\": 0.1, \"cycle_multiplier\": 0.0, \"cycle_base\": 0.0, \"cycle_allowed_length\": 0, \"cycle_sequence_breakers\": []}",
+        "fireworks-server-processing-time": "0.253",
+        "fireworks-server-time-to-first-token": "0.158",
+        "fireworks-speculation-prompt-matched-tokens": "0",
+        "x-request-id": "chatcmpl-192611a9573f4e27a7fc9d9d9326cb3d"
+      },
+      "request_sha256": "2acb0b6e2c752c2bf48abfda9822d14fa561192957d255040fec781276e593af",
+      "usage_raw": {
+        "prompt_tokens": 876,
+        "total_tokens": 908,
+        "completion_tokens": 32,
+        "prompt_tokens_details": {
+          "cached_tokens": 832
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 29
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 29
+        }
+      },
+      "service_tier": null,
+      "model_returned": "accounts/fireworks/models/muse-spark-open",
+      "body_cached_class": "cached_int",
+      "body_cached_tokens_raw": 832,
+      "observed_cost_upper_usd": 0.001231
+    }
+  ]
+}
