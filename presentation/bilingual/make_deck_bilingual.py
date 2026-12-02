@@ -80,7 +80,7 @@ S.append(img)
 img, d = slide(4); y = title(d, "Techniques Evaluated", "被評測的技術")
 pairs(d, [
  ("Scorers: Presence-only · RAGAS · NLI-TRUE · embedding bge-m3 · HW1 self-attn", "評分器：Presence / RAGAS / NLI / embedding / HW1 自注意力"),
- ("LLM-judge bake-off: Inkling-2 · Nemotron-3-Ultra · Muse-Spark", "判官 bake-off：Inkling-2 · Nemotron-3-Ultra · Muse-Spark"),
+ ("LLM-judge bake-off: three serving judges, anonymized as System A / B / C.", "判官 bake-off：三個 serving judge，匿名呈現為 System A / B / C。"),
  ("All share one interface (claim + cited docs -> score) for fairness.", "全走同一 interface（claim+來源→分數）才能公平比。"),
 ], y=y+6)
 S.append(img)
@@ -119,17 +119,17 @@ img, d = slide(8); y = title(d, "Result 2 — Common-valid Rank", "結果②：�
 d.text((70, 170), "597 = 199 claims x 3 runs", font=F(26), fill=MUT)
 for c, x in [("model", 90), ("FE (lower)", 520), ("GA (higher)", 900), ("F1 var ddof1", 1250)]:
     d.text((x, 220), c, font=F(28), fill=MUT)
-rows = [("Inkling", ".229167", ".710218", ".000215", GREEN),
-        ("Nemotron", ".215278", ".690117", ".000690", INK),
-        ("Muse", ".222222", ".680067", ".000978", INK)]
+rows = [("System A", ".229167", ".710218", ".000215", GREEN),
+        ("System B", ".215278", ".690117", ".000690", INK),
+        ("System C", ".222222", ".680067", ".000978", INK)]
 yy = 268
 for nm, fe, ga, fv, col in rows:
     d.text((90, yy), nm, font=F(32), fill=col)
     d.text((520, yy), fe, font=F(32), fill=INK)
-    d.text((900, yy), ga, font=F(32), fill=(col if nm == "Inkling" else INK))
+    d.text((900, yy), ga, font=F(32), fill=(col if nm == "System A" else INK))
     d.text((1250, yy), fv, font=F(32), fill=INK); yy += 60
-d.text((70, yy+20), "Lexicographic: FE ties -> GA separates -> Inkling #1 > Nemotron #2 > Muse #3.", font=F(28), fill=INK)
-d.text((70, yy+58), "字典序：FE 平手 → GA 分出 Inkling 第一 > Nemotron 第二 > Muse 第三。", font=F(25), fill=MUT)
+d.text((70, yy+20), "Lexicographic: FE ties -> GA separates -> System A #1 > System B #2 > System C #3.", font=F(28), fill=INK)
+d.text((70, yy+58), "字典序：FE 平手 → GA 分出 System A 第一 > System B 第二 > System C 第三。", font=F(25), fill=MUT)
 d.text((70, yy+108), "* Rank #1 != Final Judge winner. Final Judge = team consensus, UNDECIDED.", font=F(28), fill=RED)
 d.text((70, yy+146), "* 排名第一 ≠ Winner；Final Judge = 團隊共決、尚未選定。", font=F(25), fill=RED)
 S.append(img)
@@ -139,7 +139,7 @@ img, d = slide(9); y = title(d, "Result 3 — Determinism + Cost", "結果③：
 pairs(d, [
  ("All three LLM-judges show measurable F1 variance > 0 (.0002-.001).", "三個判官 F1 variance 都 >0 且可量（.0002–.001）。"),
  ("Embedding / NLI are expected to be 0 -> the stability axis is real.", "embedding/NLI 預期 0 → 穩定度軸有實證。"),
- ("Cost: Muse 3-run ledger US$4.553594 exact (upper bound US$5.71).", "成本：Muse 3-run 實測 US$4.553594（上界 US$5.71）。"),
+ ("Cost: System C 3-run ledger US$4.553594 exact (upper bound US$5.71).", "成本：System C 3-run 實測 US$4.553594（上界 US$5.71）。"),
  ("Only VeriScore in the literature reports verifier cost.", "文獻中只有 VeriScore 報 verifier 成本。"),
 ], y=y+6)
 S.append(img)
