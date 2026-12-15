@@ -59,6 +59,32 @@ TOKEN_LOG = "token_log.jsonl"
 BUDGET_LEDGER = "budget_ledger.jsonl"
 GUARD_STATE = "guard_state.json"
 COST_BASES = ("exact_cached_split", "upper_bound_all_uncached", "no_usage")
+# halt_above_rate: Muse C1 rule (stop when > missing_split_max of attempts lack the cached split).
+# charge_uncached: R4-P01 Groq rule; a missing split is charged with every input token at the uncached
+# price (an upper bound), counted and reported, and does not stop the run.
+MISSING_SPLIT_MODES = ("halt_above_rate", "charge_uncached")
+
+
+def _is_int(v: Any) -> bool:
+    return isinstance(v, int) and not isinstance(v, bool)
+
+
+def usage_problem(u: dict, max_output_tokens: int | None) -> str | None:
+    """Why a HTTP-200 usage block cannot be trusted, or None. Fail-closed check (R4-P01)."""
+    p, c = u.get("prompt_tokens"), u.get("completion_tokens")
+    if not (_is_int(p) and _is_int(c)):
+        return None  # absent usage is handled by the http200_no_usage rule
+    if p <= 0 or c < 0:
+        return f"prompt_tokens={p} completion_tokens={c}"
+    if max_output_tokens and c > max_output_tokens:
+        return f"completion_tokens={c} > max_tokens={max_output_tokens}"
+    raw = u.get("cached_raw")
+    if raw is not None and not (_is_int(raw) and 0 <= raw <= p):
+        return f"cached_tokens={raw!r} (prompt_tokens={p})"
+    r = u.get("reasoning_tokens")
+    if r is not None and not (_is_int(r) and 0 <= r <= c):
+        return f"reasoning_tokens={r!r} (completion_tokens={c})"
+    return None
 
 
 class GuardStop(Exception):
@@ -95,6 +121,16 @@ class PriceTable:
         self.cached_input = float(std["cached_input"])
         self.output = float(std["output"])
         self.version = table.get("artifact_version")
+        # R4-P01 (Emma 2026-12-12): provider-specific rules live in the frozen table, so the table's SHA-256
+        # binds them. Without "guard_rules" the Muse C1 (Fireworks) behaviour is unchanged.
+        rules = table.get("guard_rules") or {}
+        tiers = rules.get("accepted_service_tiers", [None, "default"])
+        if not isinstance(tiers, list) or not tiers or not all(t is None or isinstance(t, str) for t in tiers):
+            raise ValueError("guard_rules.accepted_service_tiers must be a non-empty list of strings / null")
+        self.accepted_service_tiers = tuple(tiers)
+        self.missing_cached_split = rules.get("missing_cached_split", "halt_above_rate")
+        if self.missing_cached_split not in MISSING_SPLIT_MODES:
+            raise ValueError(f"guard_rules.missing_cached_split must be one of {MISSING_SPLIT_MODES}")
 
     def cost(self, uncached: int, cached: int, completion: int) -> float:
         return (uncached * self.uncached_input + cached * self.cached_input + completion * self.output) / 1e6
@@ -110,6 +146,7 @@ def read_usage(resp: Any) -> dict:
     return {"prompt_tokens": _get(usage, "prompt_tokens"),
             "completion_tokens": _get(usage, "completion_tokens"),
             "cached_prompt_tokens": cached if isinstance(cached, int) and not isinstance(cached, bool) else None,
+            "cached_raw": cached,
             "reasoning_tokens": _get(c_det, "reasoning_tokens"),
             "model_returned": _get(resp, "model"),
             "service_tier": _get(resp, "service_tier"),
@@ -258,7 +295,10 @@ class CostGuard:
                 latency_ms = round((time.perf_counter() - t0) * 1000, 1)
 
                 u = read_usage(resp) if resp is not None and status == 200 else {}
-                has_usage = isinstance(u.get("prompt_tokens"), int) and isinstance(u.get("completion_tokens"), int)
+                has_usage = _is_int(u.get("prompt_tokens")) and _is_int(u.get("completion_tokens"))
+                bad_usage = usage_problem(u, max_out) if status == 200 and has_usage else None
+                if bad_usage:
+                    has_usage = False  # recorded and charged as no_usage (conservative estimate)
                 if status == 200 and has_usage:
                     cached = u["cached_prompt_tokens"]
                     basis = "exact_cached_split" if cached is not None else "upper_bound_all_uncached"
@@ -306,6 +346,8 @@ class CostGuard:
 
                 # ---- decide
                 if status == 200:
+                    if bad_usage:
+                        raise self.halt("usage_invalid", f"{ctx['claim_id']} call {call_index}: {bad_usage}")
                     if not has_usage:
                         raise self.halt("http200_no_usage", f"{ctx['claim_id']} call {call_index}: HTTP 200 "
                                                             "without input or output usage")
@@ -313,9 +355,11 @@ class CostGuard:
                     ctx["consecutive_failures"] = 0
                     self.n_with_usage += 1
                     self.n_missing_split += basis == "upper_bound_all_uncached"
-                    if tier not in (None, "default"):
-                        self.halt("service_tier", f"response service_tier={tier!r}; the price table is Standard")
-                    elif self.missing_split_rate > self.missing_split_max:
+                    if tier not in self.prices.accepted_service_tiers:
+                        self.halt("service_tier", f"response service_tier={tier!r}; the price table accepts "
+                                                  f"{list(self.prices.accepted_service_tiers)}")
+                    elif self.prices.missing_cached_split == "halt_above_rate" \
+                            and self.missing_split_rate > self.missing_split_max:
                         # stop FURTHER calls; this response is already paid for and is used
                         self.halt("missing_split_rate", f"{self.n_missing_split}/{self.n_with_usage} attempts "
                                                         f"with usage lack the cached split (> {self.missing_split_max:.0%})")
@@ -358,6 +402,8 @@ class CostGuard:
                 "observed_cost_usd_upper_bound": sum(r["cost_usd"] for r in recs
                                                      if r["cost_basis"] == "upper_bound_all_uncached"),
                 "missing_split_rate": self.missing_split_rate, "missing_split_max": self.missing_split_max,
+                "missing_cached_split": self.prices.missing_cached_split,
+                "accepted_service_tiers": list(self.prices.accepted_service_tiers),
                 "halted": self.halted}
 
 
@@ -377,7 +423,8 @@ def validate_token_log(recs: list[dict], prices: PriceTable) -> list[tuple[int, 
         if set(r) != set(REQUIRED):
             errs.append((i, "fields"))
             continue
-        if r["schema_version"] != SCHEMA_VERSION or r["service_tier"] != "default" \
+        if r["schema_version"] != SCHEMA_VERSION \
+                or r["service_tier"] not in {"default" if t is None else t for t in prices.accepted_service_tiers} \
                 or r["cost_basis"] not in COST_BASES or not isinstance(r["http_status"], int):
             errs.append((i, "schema"))
         usage_absent = all(r[k] is None for k in ("prompt_tokens", "completion_tokens", "cached_prompt_tokens",

@@ -349,7 +349,9 @@ class RagasScorer:
                                    "cap_usd": self._guard.max_cost_usd, "sdk_max_retries": 0,
                                    "claim_fail_cap": self._guard.claim_fail_cap,
                                    "run_fail_cap": self._guard.run_fail_cap,
-                                   "missing_split_max": self._guard.missing_split_max}}
+                                   "missing_split_max": self._guard.missing_split_max,
+                                   "missing_cached_split": self._guard.prices.missing_cached_split,
+                                   "accepted_service_tiers": list(self._guard.prices.accepted_service_tiers)}}
                    if self._guard is not None else {})}
 
     def score(self, claim: AlignedClaim, cited_docs: list[dict]) -> ScorerResult:
