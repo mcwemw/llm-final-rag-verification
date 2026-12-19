@@ -53,12 +53,19 @@ benchmarked as a claim-checking layer on a RAG QA system.
     \end{itemize}
 
     \item \textbf{Why is the problem open, and prior work.}
-    No single published technique dominates: a 2025 review notes LLM-judge scores are the
-    most human-correlated yet costly and opaque~\citep{malin2025faithfulnessreview};
-    reliability studies show single-shot LLM judgments are
-    inconsistent~\citep{schroeder2024trustjudge, yamauchi2026empiricaljudge}; and
+    No single published technique dominates: a 2025 review finds that LLM evaluators are
+    most often the metric best correlated with human faithfulness judgments, although
+    results vary across studies and no metric is consistently optimal; citing prior
+    evaluation studies, it also reports that LLM evaluators tend to over-assume
+    faithfulness and are sensitive to the prompt~\citep{malin2025faithfulnessreview}.
+    A preprint study of small open-weight judges finds that a single judgment can mask
+    run-to-run variability across random seeds~\citep{schroeder2024trustjudge}, in an
+    answer-selection task rather than faithfulness verification; a separate study finds
+    that design choices such as rubrics and decoding affect both score consistency and
+    agreement with humans~\citep{yamauchi2026empiricaljudge}.
     FaithBench~\citep{bao2025faithbench} is built from cases where leading detectors
-    \emph{disagree}, with top detectors near $50\%$ accuracy. On the tooling side,
+    \emph{disagree}; on these 750 hard cases most detectors score around $50\%$ balanced
+    accuracy, while the best reaches only $62\%$. On the tooling side,
     commercial LLM-application observability platforms such as LangSmith bundle faithfulness
     checking as paid, hosted LLM-judge-style evaluation, which sharpens---rather than
     answers---the practitioner's question of which technique to adopt and at what cost.
